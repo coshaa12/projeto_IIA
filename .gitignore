@@ -1,0 +1,15 @@
+docs/
+
+# Ficheiros auxiliares do LaTeX
+*.aux
+*.log
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.out
+*.toc
+*.synctex.gz
+
+# Ficheiro do template Springer, não necessário no repositório
+relatorio/DescriptionTexts.txt
