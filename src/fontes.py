@@ -21,6 +21,21 @@ FONTES = {
 _PREFIXOS_EXCLUIDOS = ("tag", "tags", "seccao", "autores", "autor", "palavra",
                        "interativo", "play", "programa", "pesquisa", "search")
 
+# Secções de notícias internacionais (D015). O Observador não tem secção no URL:
+# as suas internacionais só saem com a secção dos metadados, no filtro.
+SECCOES_INTERNACIONAIS = {"mundo", "internacional", "globo", "presidenciais-eua",
+                          "rtpeuropa", "rtp-europa", "rtpeuropa-espanha"}
+
+# Formatos sem texto de notícia (multimédia, galerias, vídeo, capas...); na
+# validação do HTML (D013) eram a maioria das falhas de texto
+SECCOES_SEM_TEXTO = {"multimedia", "galerias", "video", "capas", "newsletters",
+                     "micro-sites", "live"}
+# Desporto: eleições de clubes e "provas europeias" ficam fora do âmbito (D016)
+SECCOES_DESPORTO = {"desporto", "desportos", "1a-liga", "benfica", "fc-porto", "sporting",
+                    "modalidades", "tribuna", "mais-futebol"}
+
+_VIDEO_RTP = re.compile(r"_v\d{4,}$")
+
 _DATA_ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})-")
 _ID_HTML = re.compile(r"-\d{5,}\.html$")
 _ID_RTP = re.compile(r"_[a-z]\d{4,}$")
@@ -94,3 +109,16 @@ def analisar_url(fonte, url):
     if not seg or seg[0] in _PREFIXOS_EXCLUIDOS:
         return False, None, None
     return _REGRAS[fonte](seg)
+
+
+def motivo_exclusao(url, seccao):
+    """Motivo para excluir uma notícia antes de descarregar ("internacional",
+    "desporto", "sem_texto") ou None se for para manter."""
+    if seccao in SECCOES_INTERNACIONAIS:
+        return "internacional"
+    if seccao in SECCOES_DESPORTO or (seccao or "").startswith("futebol"):
+        return "desporto"
+    seg = _segmentos(url)
+    if seccao in SECCOES_SEM_TEXTO or "embed" in seg or (seg and _VIDEO_RTP.search(seg[-1])):
+        return "sem_texto"
+    return None

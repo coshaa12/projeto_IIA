@@ -11,6 +11,7 @@ import requests
 URL_PESQUISA = "https://arquivo.pt/textsearch"
 URL_REPLAY = "https://arquivo.pt/noFrame/replay"
 MAX_ITENS_POR_PAGINA = 500  # a API devolve no máximo 500 resultados por pedido
+MAX_PAGINAS = 31  # a partir do offset ~15 500 a API devolve 0 itens (teste de 2026-11-03)
 PAUSA_ENTRE_PEDIDOS = 0.3  # segundos; fica abaixo das 250 pedidos/minuto
 TENTATIVAS = 4
 
@@ -37,14 +38,14 @@ def _get(url, params=None, como="json"):
     raise RuntimeError(f"Falhou após {TENTATIVAS} tentativas: {url} {params}")
 
 
-def pesquisar(termo, site, ano_inicio, ano_fim, max_paginas=1):
-    """Pesquisa `termo` nas páginas de `site` arquivadas entre os dois anos.
+def paginas(termo, site, ano_inicio, ano_fim, max_paginas=MAX_PAGINAS):
+    """Gerador: devolve (itens, n_estimado) página a página, por ordem de relevância.
 
     Atenção: o filtro from/to é sobre a data de *recolha* pelo Arquivo.pt,
     não sobre a data de publicação da notícia.
 
-    Devolve (resultados, n_estimado). Usa dedupValue=1 para receber uma só
-    versão por URL (por omissão a API devolve 2 versões de cada URL).
+    Usa dedupValue=1 para receber uma só versão por URL (por omissão a API
+    devolve 2 versões de cada URL). Para quando uma página vem incompleta.
     """
     params = {
         "q": termo,
@@ -56,16 +57,25 @@ def pesquisar(termo, site, ano_inicio, ano_fim, max_paginas=1):
         "dedupValue": 1,
         "fields": "title,originalURL,tstamp,linkToExtractedText",
     }
-    resultados, n_estimado = [], None
     for pagina in range(max_paginas):
         params["offset"] = pagina * MAX_ITENS_POR_PAGINA
         dados = _get(URL_PESQUISA, params)
-        if n_estimado is None:
-            n_estimado = dados.get("estimated_nr_results")
         itens = dados.get("response_items", [])
-        resultados.extend(itens)
+        yield itens, dados.get("estimated_nr_results")
         if len(itens) < MAX_ITENS_POR_PAGINA:
             break
+
+
+def pesquisar(termo, site, ano_inicio, ano_fim, max_paginas=1):
+    """Pesquisa `termo` nas páginas de `site` arquivadas entre os dois anos.
+
+    Devolve (resultados, n_estimado). Ver `paginas`.
+    """
+    resultados, n_estimado = [], None
+    for itens, n_est in paginas(termo, site, ano_inicio, ano_fim, max_paginas):
+        if n_estimado is None:
+            n_estimado = n_est
+        resultados.extend(itens)
     return resultados, n_estimado
 
 

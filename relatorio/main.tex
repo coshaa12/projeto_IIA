@@ -7,6 +7,9 @@
 \usepackage[varvw]{newtxmath}
 \usepackage{graphicx}
 %
+% Marca valores ainda por medir/decidir (remover antes da entrega)
+\newcommand{\pend}[1]{\textbf{[#1]}}
+%
 \begin{document}
 %
 \title{Título do Trabalho}
@@ -33,6 +36,36 @@ Por preencher.
 %
 \section{Introdução}
 % Problema, organização do cenário, pergunta de investigação, contribuições.
+Os meios de comunicação social desempenham um papel central na forma como os
+cidadãos acompanham os atos eleitorais. Para um centro de estudos de media,
+saber como essa cobertura evolui ao longo do tempo e de que modo difere entre
+órgãos de informação é uma questão relevante, mas difícil de responder à
+escala de uma década de notícias sem recurso a métodos automáticos.
+
+Este trabalho analisa a cobertura das eleições portuguesas em seis órgãos de
+comunicação social nacionais (\emph{Público}, \emph{Expresso},
+\emph{Observador}, \emph{Diário de Notícias}, \emph{Jornal de Notícias} e
+RTP), no período de 2015 a 2024, a partir de páginas preservadas pelo
+Arquivo.pt~\cite{gomes2013arquivo}. A pergunta de investigação é a seguinte:
+
+\begin{quote}
+\emph{Como variou a cobertura das eleições portuguesas em seis jornais entre
+2015 e 2024, em volume, temas e protagonistas, e em que diferem os jornais
+nessa cobertura?}
+\end{quote}
+
+A pergunta tem duas componentes. A primeira (evolução temporal) considera-se
+respondida se os picos de cobertura detetados automaticamente coincidirem com
+as datas das 17 eleições do período, se um classificador do tipo de eleição
+superar de forma clara uma \emph{baseline} trivial em F1-macro e se for
+possível identificar os temas e os protagonistas de cada eleição. A segunda
+(diferenças entre jornais) considera-se respondida se as quotas de menções a
+partidos e candidatos e as proporções de tópicos apresentarem diferenças entre
+jornais que resistam a testes estatísticos. Importa sublinhar que esta segunda
+componente mede a \emph{atenção} dada a cada ator e tema, e não a
+\emph{orientação} (favorável ou desfavorável) dessa cobertura.
+
+% Contribuições: a preencher no fim.
 
 \section{Trabalho Relacionado}
 % Pelo menos 8 referências científicas, comentadas criticamente.
@@ -41,12 +74,135 @@ Por preencher.
 % Origem, licença e termos de utilização, estatísticas descritivas,
 % anotação manual, concordância entre anotadores.
 
+\subsection{Fonte e recolha}
+O corpus é construído a partir do Arquivo.pt~\cite{gomes2013arquivo}, o
+arquivo da web portuguesa. As notícias candidatas são identificadas através da
+API de pesquisa de texto (\texttt{textsearch}), restringida ao domínio de cada
+jornal, e o conteúdo é obtido a partir do serviço de reprodução do mesmo
+arquivo, que devolve o HTML original tal como foi preservado.
+
+Na fase exploratória, verificou-se que o texto previamente extraído pelo
+Arquivo.pt não está disponível para uma parte significativa das páginas (na
+amostra analisada, a quase totalidade das notícias do \emph{Observador} e
+cerca de 90\% das do \emph{Diário de Notícias}) e que, quando existe, mistura o
+corpo da notícia com menus, botões de partilha e listas de artigos
+relacionados. Por esse motivo, o texto principal e a data de publicação são
+extraídos diretamente do HTML arquivado com a biblioteca
+Trafilatura~\cite{barbaresi2021trafilatura}, e a secção é obtida a partir dos
+metadados da página. A Tabela~\ref{tab:validacao} resume a validação deste
+procedimento numa amostra de 165 notícias (três por jornal e por ano de
+recolha).
+
+\begin{table}
+\centering
+\caption{Validação da extração a partir do HTML arquivado (165 notícias).
+\emph{Texto} indica a proporção de páginas com pelo menos 300 caracteres
+extraídos; \emph{Data = URL} compara a data extraída com a data presente no
+URL, quando esta existe.}
+\label{tab:validacao}
+\begin{tabular}{lccccc}
+\hline
+Jornal & HTML & Texto & Secção (metadados) & Data & Data = URL \\
+\hline
+DN         & 100\% & 97\% & 67\% & 100\% & --- \\
+Expresso   & 100\% & 90\% &  0\% &  95\% & 100\% \\
+JN         & 100\% & 89\% & 85\% & 100\% & --- \\
+Observador & 100\% & 83\% & 70\% &  83\% & 100\% \\
+Público    & 100\% & 93\% & 93\% &  96\% & 100\% \\
+RTP        & 100\% & 83\% & 37\% & 100\% & --- \\
+\hline
+\end{tabular}
+\end{table}
+
+O filtro temporal da API incide sobre a data em que a página foi recolhida
+pelo arquivo, e não sobre a data de publicação da notícia. Assim, o período de
+análise (1 de janeiro de 2015 a 31 de dezembro de 2024) é aplicado depois da
+extração, com base na data de publicação, e a pesquisa estende-se a páginas
+recolhidas em 2025, de modo a incluir notícias de 2024 arquivadas mais tarde.
+O ano de 2025 foi excluído porque, devido ao intervalo entre a recolha e a
+disponibilização pública dos conteúdos pelo Arquivo.pt, não foi encontrada
+nenhuma notícia publicada nesse ano.
+
+\subsection{Âmbito}
+O corpus inclui apenas notícias cujo assunto principal seja uma das cinco
+eleições públicas do sistema político português: autárquicas, legislativas,
+presidenciais, europeias e regionais (Açores e Madeira). No período em análise
+realizaram-se 17 destes atos eleitorais. Excluem-se as notícias sobre eleições
+noutros países, que representavam entre 17\% e 35\% dos resultados de cada
+jornal na fase exploratória, bem como eleições internas de partidos e
+eleições de clubes, ordens profissionais e outras organizações.
+
+\subsection{Pré-filtro e verificação da revocação}
+\label{sec:prefiltro}
+A pesquisa exploratória, limitada à primeira página de resultados de cada
+consulta, devolveu cerca de 59\,000 notícias distintas. Com a paginação
+completa, estima-se que o número de candidatos ultrapasse as 100\,000, o que,
+dado o limite de pedidos da API, corresponderia a cerca de oito horas de
+descarga. Para reduzir este custo, aplica-se um pré-filtro ao título e ao URL
+de cada notícia antes de descarregar o respetivo HTML.
+
+Este pré-filtro usa deliberadamente um vocabulário eleitoral genérico
+(\emph{eleição}, \emph{eleitor}, \emph{voto}, \emph{campanha},
+\emph{candidato}, \emph{sondagem}, \emph{abstenção}, entre outros) e não apenas
+os nomes dos cinco tipos de eleição. Exigir o tipo de eleição no título teria
+duas consequências indesejáveis: enviesaria o corpus para as notícias que se
+apresentam explicitamente como eleitorais, excluindo análises, perfis de
+candidatos e reportagens locais, e faria com que quase todos os documentos
+contivessem o próprio rótulo no título (ver Secção~\ref{sec:fuga}).
+
+Uma vez que o pré-filtro pode excluir notícias relevantes, a sua revocação é
+estimada numa amostra de cerca de 200 notícias rejeitadas, estratificada por
+jornal e anotada manualmente. A estratificação é necessária porque uma perda
+desigual entre jornais (por exemplo, devido a estilos de titulação diferentes)
+poderia produzir diferenças de cobertura artificiais, comprometendo a segunda
+componente da pergunta de investigação. A revocação estimada foi de
+\pend{X\% (IC 95\%: \ldots)}, \pend{com/sem} diferenças assinaláveis entre
+jornais.
+
+\subsection{Rótulos}
+O enunciado do cenário sugere a secção do jornal como rótulo. No entanto,
+com o âmbito definido, a secção deixa de distinguir as notícias: numa
+estimativa preliminar, 76,5\% das notícias pertencem à secção de política
+(84\% excluindo as secções não temáticas do \emph{Diário de Notícias}, como
+\emph{lusa} ou \emph{edição do dia}). Adota-se, por isso, como rótulo da
+classificação supervisionada o \emph{tipo de eleição} (cinco classes). A
+secção continua a ser recolhida e é usada na caracterização do corpus.
+
+Quando disponíveis, usam-se como rótulo de referência as secções dedicadas a
+cada eleição que alguns jornais criam (por exemplo,
+\texttt{eleicoes-legislativas-2015} na RTP ou \texttt{europeias-2019} no
+\emph{Expresso}), por serem atribuídas pelos próprios jornais e, portanto,
+independentes dos critérios usados na construção do corpus. O rótulo é ainda
+validado manualmente numa amostra de \pend{N} notícias.
+
 \section{Metodologia}
 % Pré-processamento, representações, modelos, extração de informação;
 % decisões tomadas e alternativas postas de lado.
 
 \section{Configuração Experimental}
 % Divisão dev/teste, validação cruzada, baseline, métricas, hiperparâmetros.
+
+\subsection{Prevenção da fuga de informação}
+\label{sec:fuga}
+Tanto a recolha como o rótulo dependem, em parte, de termos eleitorais. Existe,
+por isso, o risco de o classificador aprender apenas a reconhecer a palavra que
+dá nome à classe, obtendo um desempenho elevado sem generalizar, um caso de
+fuga de informação (\emph{leakage})~\cite{kaufman2012leakage}. Para o
+mitigar, adotam-se três medidas:
+\begin{enumerate}
+\item O classificador recebe apenas o corpo da notícia, sem o título, e as
+menções explícitas ao tipo de eleição (\emph{legislativas}, \emph{autárquicas},
+\emph{presidenciais}, \emph{europeias}, \emph{regionais} e respetivas variantes)
+são substituídas por um marcador neutro. Os termos de contexto (por exemplo,
+\emph{autarca}, \emph{câmara municipal} ou \emph{Assembleia da República}) não
+são mascarados, por constituírem informação legítima sobre o tipo de eleição.
+\item Realiza-se um estudo de ablação com três variantes da entrada: título e
+corpo; apenas corpo; apenas corpo com máscara. A diferença de desempenho entre
+variantes quantifica a dependência do modelo em relação às palavras-chave.
+\item Para além do conjunto de teste completo, o F1-macro é também reportado
+num subconjunto difícil, formado pelas notícias cujo título não menciona o tipo
+de eleição.
+\end{enumerate}
 
 \section{Resultados}
 % Supervisionada vs baseline, ablation, não supervisionada, extração de
@@ -57,6 +213,27 @@ Por preencher.
 % três conclusões acionáveis, custo computacional.
 
 \section{Considerações Éticas e Limitações}
+
+\subsection{Limitações}
+\begin{itemize}
+\item \textbf{Construção do corpus por palavras-chave.} A API do Arquivo.pt
+pesquisa por termos, pelo que as notícias que tratam uma eleição sem usar o
+vocabulário pesquisado ficam excluídas. O pré-filtro acrescenta uma segunda
+perda, cuja dimensão é estimada na Secção~\ref{sec:prefiltro}.
+\item \textbf{Custo da recolha.} Cada notícia exige um pedido adicional para
+obter o HTML arquivado. Sem pré-filtro, a descarga estimada seria de cerca de
+oito horas; o tempo efetivo foi de \pend{X h}.
+\item \textbf{Cobertura do arquivo.} O corpus depende das páginas que o
+Arquivo.pt preservou e da frequência com que o fez, que pode variar entre
+jornais e ao longo do tempo. Os conteúdos mais recentes só ficam disponíveis
+com atraso, o que impediu a inclusão de 2025.
+\item \textbf{Atenção e não orientação.} As comparações entre jornais baseiam-se
+em volumes, tópicos e contagens de menções. Não permitem, por si só, concluir
+sobre o enviesamento editorial de um jornal a favor ou contra um ator político.
+\item \textbf{Ruído na secção.} A secção obtida dos metadados contém valores
+espúrios (nomes de autores, etiquetas) e não existe em todos os jornais, pelo
+que é combinada com a secção indicada no URL.
+\end{itemize}
 
 \section{Conclusões e Trabalho Futuro}
 

@@ -19,7 +19,7 @@ import pandas as pd
 from src.arquivo import pesquisar, texto_extraido
 from src.fontes import FONTES, analisar_url, normalizar_url
 
-TERMOS = ["eleições", "legislativas", "presidenciais", "autárquicas", "europeias"]
+TERMOS = ["eleições", "legislativas", "presidenciais", "autárquicas", "europeias", "regionais"]
 ANOS = list(range(2015, 2026))
 SEMENTE = 42
 
