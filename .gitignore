@@ -13,3 +13,12 @@ docs/
 
 # Ficheiro do template Springer, não necessário no repositório
 relatorio/DescriptionTexts.txt
+
+# Dados obtidos da API (não vão para o repositório; reconstroem-se com os scripts)
+data/
+
+# Python e Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
