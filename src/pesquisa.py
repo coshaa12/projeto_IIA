@@ -26,7 +26,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.arquivo import paginas
-from src.fontes import FONTES, analisar_url, motivo_exclusao, normalizar_url
+from src.fontes import DOMINIOS_ANTIGOS, FONTES, analisar_url, motivo_exclusao, normalizar_url
 from src.sondagem import TERMOS
 
 ANOS_RECOLHA = list(range(2015, 2026))  # 2025 apanha notícias de 2024 arquivadas mais tarde (D012)
@@ -36,29 +36,31 @@ LIMIAR_PARAGEM = 0.10
 # Vocabulário eleitoral genérico (D019), aplicado ao título e ao URL sem acentos.
 # Não se limita aos tipos de eleição, para não selecionar o corpus pelo rótulo (D018).
 PRE_FILTRO = re.compile(
-    r"elei[cç]|eleitor|\bvot[oa]|\bvotos\b|campanha|candidat|sondage|\burnas?\b"
-    r"|absten|debate|\bcne\b|boletins? de voto|escrutinio|mandato"
-    r"|legislativ|autarquic|presidenciais|presidencial|europeias|regionais"
+    r"elei[c\ufffd]|eleitor|\bvot[oa]|\bvotos\b|campanha|candidat|sondage|\burnas?\b"
+    r"|absten|debate|\bcne\b|boletins? de voto|escrut[i\ufffd]nio|mandato"
+    r"|legislativ|aut[a\ufffd]rquic|presidenciais|presidencial|europeias|regionais"
 )
 
 
 def sem_acentos(texto):
     texto = unicodedata.normalize("NFKD", texto.lower())
-    return "".join(c for c in texto if not unicodedata.combining(c))
+    texto = "".join(c for c in texto if not unicodedata.combining(c))
+    # Títulos antigos (ex.: JN 2015) vêm com a codificação estragada: "elei\ufffd\ufffdes"
+    return re.sub("\ufffd+", "\ufffd", texto)
 
 
 def passa_pre_filtro(titulo, url):
     return bool(PRE_FILTRO.search(sem_acentos(f"{titulo} {url}")))
 
 
-def _ficheiro_cache(pasta, fonte, ano, termo):
-    return pasta / f"{fonte}_{ano}_{sem_acentos(termo)}.json"
+def _ficheiro_cache(pasta, site, ano, termo):
+    return pasta / f"{site}_{ano}_{sem_acentos(termo)}.json"
 
 
-def pesquisar_termo(fonte, ano, termo):
+def pesquisar_termo(fonte, site, ano, termo):
     """Pagina uma pesquisa com a regra de paragem. Devolve (linhas, log_paginas)."""
     linhas, log = [], []
-    for n, (itens, n_est) in enumerate(paginas(termo, FONTES[fonte], ano, ano)):
+    for n, (itens, n_est) in enumerate(paginas(termo, site, ano, ano)):
         noticias = passam = 0
         for it in itens:
             url = it["originalURL"]
@@ -78,7 +80,7 @@ def pesquisar_termo(fonte, ano, termo):
                 "data_pub_url": data_pub, "exclusao": motivo, "pre_filtro": pre,
             })
         fracao = passam / noticias if noticias else 0
-        log.append({"fonte": fonte, "ano_recolha": ano, "termo": termo, "pagina": n,
+        log.append({"fonte": fonte, "site": site, "ano_recolha": ano, "termo": termo, "pagina": n,
                     "n_estimado": n_est, "itens": len(itens), "noticias": noticias,
                     "passam": passam, "fracao": round(fracao, 3)})
         if fracao < LIMIAR_PARAGEM:
@@ -99,16 +101,17 @@ def main():
     linhas, log = [], []
     for fonte in args.fontes:
         for ano in args.anos:
-            for termo in TERMOS:
-                f = _ficheiro_cache(cache, fonte, ano, termo)
-                if f.exists():
-                    dados = json.loads(f.read_text())
-                else:
-                    l, p = pesquisar_termo(fonte, ano, termo)
-                    dados = {"linhas": l, "paginas": p}
-                    f.write_text(json.dumps(dados, ensure_ascii=False))
-                linhas.extend(dados["linhas"])
-                log.extend(dados["paginas"])
+            for site in [FONTES[fonte]] + DOMINIOS_ANTIGOS.get(fonte, []):
+                for termo in TERMOS:
+                    f = _ficheiro_cache(cache, site, ano, termo)
+                    if f.exists():
+                        dados = json.loads(f.read_text())
+                    else:
+                        l, p = pesquisar_termo(fonte, site, ano, termo)
+                        dados = {"linhas": l, "paginas": p}
+                        f.write_text(json.dumps(dados, ensure_ascii=False))
+                    linhas.extend(dados["linhas"])
+                    log.extend(dados["paginas"])
             n = sum(p["noticias"] for p in log if p["fonte"] == fonte and p["ano_recolha"] == ano)
             print(f"{fonte} {ano}: {n} notícias ({time.time() - inicio:.0f} s)", flush=True)
 

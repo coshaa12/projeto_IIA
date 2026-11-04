@@ -34,3 +34,13 @@ Validação da extração a partir do HTML arquivado (usa `data/sondagem/resulta
 ```bash
 python -m src.validar_html             # 3 notícias por jornal e ano, ~3 minutos
 ```
+
+## Fase 2: recolha
+
+```bash
+python -m src.pesquisa                    # URLs candidatos, ~2,5 h (retomável)
+python -m src.descarregar                 # HTML e extração do texto, várias horas (retomável)
+python -m src.descarregar --rejeitadas 200   # amostra de rejeitadas pelo pré-filtro (revocação)
+```
+
+Os dois passos podem ser interrompidos (Ctrl+C) e retomados com o mesmo comando. Não devem correr em simultâneo (partilham o limite de pedidos da API). Os resultados ficam em `data/recolha/`.
