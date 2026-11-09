@@ -30,7 +30,7 @@ from src.noticia import extrair
 from src.pesquisa import PERIODO
 
 SEMENTE = 42
-TRABALHADORES = 3
+TRABALHADORES = 10
 PEDIDOS_POR_MINUTO = 200  # limite da API: 250 por minuto e por IP
 LOTE = 300  # ao interromper perde-se no máximo um lote
 
