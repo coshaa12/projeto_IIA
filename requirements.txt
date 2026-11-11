@@ -8,3 +8,11 @@ nbformat==5.11.0
 trafilatura==2.3.1
 scikit-learn==1.9.1
 scipy==1.18.1
+nltk==3.10.4
+spacy==3.8.18
+torch==2.15.0
+transformers==5.22.2
+sentence-transformers==6.2.0
+# Dados que não vêm com o pip (ver README):
+#   python -m spacy download pt_core_news_sm        (3.8.0)
+#   NLTK: nltk.download("stopwords"), nltk.download("rslp") para .venv/nltk_data
