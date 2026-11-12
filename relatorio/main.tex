@@ -69,6 +69,93 @@ componente mede a \emph{atenção} dada a cada ator e tema, e não a
 
 \section{Trabalho Relacionado}
 % Pelo menos 8 referências científicas, comentadas criticamente.
+% Todas verificadas (ver docs/referencias.md): o que se afirma sobre cada trabalho
+% limita-se ao que o resumo ou a página oficial dizem.
+
+\paragraph{Notícias e arquivos da web.}
+O Arquivo.pt é o arquivo da web portuguesa e oferece pesquisa sobre o que
+preservou~\cite{gomes2013arquivo}; é por aí que recolhemos o corpus. Dois
+trabalhos usam-no sobre notícias. O Revisionista.PT reconstrói, a partir de
+capturas periódicas dos artigos, uma cronologia aproximada das suas alterações
+(acrescentos, edições e correções)~\cite{martins2020revisionista}, e o
+\emph{Public News Archive} constrói um subarquivo pesquisável de notícias
+portuguesas do passado~\cite{campos2023public}. Ambos tratam da infraestrutura
+de acesso e da evolução dos textos; o nosso trabalho é uma análise de
+conteúdo (classificação, agrupamento e picos) do que o arquivo preservou, e
+por isso herda os limites do que foi arquivado (Secção~\ref{sec:limitacoes}).
+
+\paragraph{Classificação de notícias em português.}
+Garcia et al.~\cite{garcia2024breaking} apresentam um conjunto de notícias em
+português, recolhido da WikiNews, e comparam \emph{bag of words}, TF-IDF e
+\emph{embeddings} com SVM, redes convolucionais, DJINN e BERT, mostrando o
+compromisso entre exatidão e tempo de treino. É o trabalho mais próximo do
+nosso na comparação de representações, mas o artigo recorre também a notícias
+da Folha de S.Paulo e ao BERTimbau, treinado em português do Brasil, pelo que
+não é evidente que as conclusões se transfiram para jornais portugueses; além
+disso, as classes são temáticas, e a nossa é um tipo de eleição, definido em
+grande parte por palavras-chave. Isso favorece as características lexicais, e
+é coerente com o que observámos: o SVM linear sobre TF-IDF, o método que
+Joachims~\cite{joachims1998text} defendeu para o texto, por lidar bem com
+muitas características relevantes, supera as \emph{embeddings} no
+nosso classificador. Joachims indica, no resumo, que as SVM dispensam a
+afinação manual de parâmetros; no nosso caso o F1-macro do SVM variou 5,8 pontos
+com o parâmetro $C$ (0,897 a 0,955 nos valores testados), pelo que
+a afinação contou (o melhor valor é o maior testado, o que se declara como
+limitação).
+
+\paragraph{Representações densas.}
+O Sentence-BERT~\cite{reimers2019sbert} adapta o BERT com redes siamesas para
+obter vetores de frases comparáveis por cosseno, e reduz a procura do par mais
+parecido entre 10\,000 frases de cerca de 65 horas para cerca de 5
+segundos, mantendo a exatidão do BERT. É a família do modelo que usamos
+(\texttt{paraphrase-multilingual-MiniLM-L12-v2}, cujo cartão pede que se cite este
+artigo). Reimers e Gurevych~\cite{reimers2020multilingual} propõem estender
+modelos de frases a outras línguas por destilação, com um aluno treinado em
+traduções para imitar o professor, e demonstram o método em mais de 50 línguas.
+O cartão do nosso modelo não refere este segundo artigo, pelo que o citamos
+apenas como contexto e não afirmamos que o modelo foi treinado desse modo. O
+BERTimbau~\cite{souza2020bertimbau} é um BERT pré-treinado para o português do
+Brasil e, segundo os autores, supera o BERT multilingue nas tarefas testadas. Não o
+testámos, e fica como alternativa natural para trabalho futuro; a variante do
+português é um risco para jornais portugueses.
+
+\paragraph{Grupos e tópicos.}
+A fatorização não negativa de matrizes~\cite{lee1999nmf} tem restrições que
+só permitem combinações aditivas, o que conduz a representações por
+partes: foi demonstrada em imagens de rostos, e a sua aplicação a texto, onde
+cada tópico é um conjunto de palavras, é por analogia. O BERTopic~\cite{grootendorst2022bertopic}
+combina \emph{embeddings} de documentos, agrupamento por densidade (HDBSCAN) e uma
+variante de TF-IDF por classe para descrever os tópicos; a nossa abordagem é
+próxima (\emph{embeddings} mais agrupamento mais palavras de topo), mas usa
+k-médias, em que o número de grupos é uma escolha, e uma NMF em paralelo para a
+interpretação. Para escolher o número de grupos recorremos à estabilidade: Ben-Hur
+et al.~\cite{benhur2002stability} medem a estabilidade de uma partição pela
+similaridade entre agrupamentos obtidos de subamostras dos dados e usam-na para
+definir, de forma racional, um número de grupos; a nossa estabilidade é uma variante mais simples,
+entre sementes do algoritmo, que mede a dependência da inicialização e
+não de uma perturbação dos dados. A silhueta~\cite{rousseeuw1987silhouettes},
+que mede a separação dos grupos, foi muito baixa em todos os $k$ no nosso
+corpus (0,03 a 0,09), e não discrimina. Quanto à qualidade dos tópicos, a
+coerência não é uma medida única: Röder et al.~\cite{roder2015coherence}
+propõem um quadro para construir medidas a partir de componentes e mostram que
+algumas combinações novas se correlacionam melhor com a avaliação humana do que
+as existentes, o que aconselha a não ler a nossa coerência NPMI (calculada
+por coocorrência no mesmo documento) como medida absoluta.
+
+\paragraph{Picos de cobertura.}
+Kleinberg~\cite{kleinberg2003bursty} modela um fluxo de documentos com um autómato de
+estados infinitos, em que um pico (\emph{burst}) é uma transição de estado, e obtém uma
+hierarquia de picos. O nosso método é mais simples, com um $z$ robusto sobre
+contagens semanais, e tem um limiar a escolher; trocámos a modelação por
+transparência, e não comparámos os dois, o que é uma limitação.
+
+\paragraph{Extração de entidades em português.}
+Souza et al.~\cite{souza2019bertcrf} aplicam BERT com uma camada CRF ao
+reconhecimento de entidades em português, com os melhores resultados
+reportados no HAREM~I; é um \emph{preprint}. A nossa extração usa um dicionário
+de partidos e o modelo pequeno do spaCy (Secção~\ref{sec:custo} indica o seu
+custo), mais leves e sem treino adicional; um modelo como este seria mais
+forte, pelo que as nossas medidas são um limite inferior do que a tarefa permite.
 
 \section{Dados}
 % Origem, licença e termos de utilização, estatísticas descritivas,
@@ -306,6 +393,84 @@ log-log, e reta ajustada nas ordens entre 10 e 10\,000.}
 % Pré-processamento, representações, modelos, extração de informação;
 % decisões tomadas e alternativas postas de lado.
 
+\subsection{Grupos e tópicos}
+\label{sec:grupos}
+A pergunta de investigação inclui saber de que se fala nas notícias de
+eleições, para além do tipo de eleição. Para isso agrupam-se, sem usar
+etiquetas, as 18\,757 notícias com tipo (desenvolvimento e teste, uma vez que
+o método não aprende com as etiquetas e, por isso, não há fuga para a
+classificação). Utiliza-se apenas o corpo do texto, com as menções ao tipo de
+eleição mascaradas (Secção~\ref{sec:fuga}), pois sem a máscara os grupos
+tenderiam a reproduzir os cinco tipos.
+
+Seguem-se duas famílias de métodos, para que a interpretação não dependa de
+uma só. A primeira aplica k-médias a \emph{embeddings} de frases
+(\texttt{paraphrase-multilingual-MiniLM-L12-v2}~\cite{reimers2019sbert}; as primeiras cerca de 270
+palavras de cada notícia, em blocos de 90, com a média dos blocos). A segunda
+aplica a fatorização não negativa de matrizes (NMF)~\cite{lee1999nmf} a uma matriz TF-IDF.
+Escolheu-se este modelo de frases por ser multilingue (cobre o português), ter
+apenas 118 milhões de parâmetros e correr em CPU (Secção~\ref{sec:custo}). O
+modelo só vê 128 \emph{tokens} de cada vez, o que equivale a cerca de 90
+palavras em português; por isso o texto é cortado em blocos e as \emph{embeddings}
+dos blocos são promediadas. Ficam-se pelas primeiras 270 palavras porque a
+mediana de uma notícia é de 416 palavras e o essencial do assunto está no
+início, e porque cada bloco adicional encarece a codificação (cerca de 80 s por
+mil notícias). A NMF complementa o k-médias porque devolve, para cada
+tópico, as palavras que o definem, o que torna a interpretação legível, e as
+duas famílias só são úteis para validar uma à outra se dependerem de
+representações diferentes (\emph{embeddings} contra TF-IDF).
+% TODO referências: k-médias, NMF, sentence-transformers (ainda não estão no .bib)
+
+Uma primeira versão dos grupos incluía grupos inteiros de rodapés e avisos de
+subscrição do Público e do DN. Por isso, retiram-se do texto as linhas
+repetidas em pelo menos 10 notícias do mesmo jornal e em pelo menos três anos
+distintos (com pelo menos 8 caracteres), o que altera 2\,833 notícias (15,1\%).
+O corpus original não é alterado. Um estudo de ablação mostrou que esta
+limpeza não muda o F1 da classificação (variação entre $-0{,}002$ e $+0{,}002$
+em 26 configurações), pelo que a classificação mantém o texto original.
+
+\emph{Escolha do número de grupos.} A silhueta~\cite{rousseeuw1987silhouettes} é muito baixa para todos os
+valores de $k$ (0,03 a 0,09), pelo que não separa soluções. Escolhe-se $k=8$ por
+um compromisso: é o maior valor com resultado estável entre sementes (a estabilidade
+de~\cite{benhur2002stability}, mas entre inicializações e não entre subamostras) (ARI médio
+entre 5 sementes de 0,88; passa a 0,59 com $k=10$), cada grupo é legível, e
+$k=5$ e $k=3$ misturam temas (por exemplo, sondagens com resultados).
+A coerência dos tópicos da NMF não tem um pico claro com o texto limpo,
+logo não apoia nenhum valor de $k$ em particular. A escolha de $k=8$ é uma
+decisão de interpretação, e não um ótimo.
+
+Para comparar jornais e anos, calcula-se a fração de notícias de cada jornal
+(e de cada ano) em cada grupo, com intervalo de confiança a 95\% de Wilson~\cite{wilson1927probable}.
+A diferença entre um jornal e os restantes tem intervalo por \emph{bootstrap}
+em blocos de mês (2\,000 réplicas), porque as notícias do mesmo mês partilham
+acontecimentos e não são independentes.
+
+\subsection{Picos de cobertura}
+\label{sec:picos}
+Conta-se o número de notícias por semana (as 18\,757 com tipo). A semana é
+um compromisso: por dia as contagens são pequenas e ruidosas, e por mês
+perder-se-ia uma campanha, que dura cerca de duas semanas. A linha de base é a
+mediana móvel centrada em 27 semanas, e uma semana é um pico se for máximo
+local e se $z=(n-\text{mediana})/\max(1{,}4826\cdot\text{MAD},\sqrt{\text{mediana}},1)\ge 3{,}5$.
+Escolheu-se a mediana, e não a média, porque os próprios picos distorceriam a
+média da sua vizinhança, e uma janela de 27 semanas, muito mais longa do que uma
+campanha, para que o pico não entre na sua linha de base. A raiz da mediana
+funciona como piso: nas semanas com poucas notícias a MAD pode ser zero e
+qualquer variação pareceria um pico (o ruído de contagem cresce com a raiz
+do nível). O limiar 3,5 é um valor habitual para este tipo de $z$ robusto e não
+foi otimizado: apresentam-se também 3, 4 e 5.
+
+Um pico diz-se \emph{explicado} se a semana tocar a janela de 21 dias antes a 7
+dias depois de uma eleição: a janela inclui a pré-campanha e a campanha
+oficial, e uma semana de rescaldo (resultados e reações). Como as janelas
+cobrem 15\% das semanas, uma coincidência não é prova de causa. Por isso
+compara-se com o acaso (a precisão esperada se os picos caíssem em semanas
+aleatórias) e com um teste de permutação que roda a série um número aleatório
+de semanas (5\,000 repetições; semente 42): a rotação mantém a forma da
+série e desfaz apenas a relação com o calendário, o que uma troca
+aleatória das semanas não permitiria, porque destruiria a estrutura temporal
+(os picos surgem em períodos próximos uns dos outros).
+
 \section{Configuração Experimental}
 % Divisão dev/teste, validação cruzada, baseline, métricas, hiperparâmetros.
 
@@ -335,13 +500,186 @@ de eleição.
 % Supervisionada vs baseline, ablation, não supervisionada, extração de
 % informação; tabelas e gráficos com incerteza.
 
+\subsection{Grupos temáticos}
+\label{sec:res-grupos}
+A Tabela~\ref{tab:grupos} descreve os oito grupos obtidos com k-médias. A NMF com
+$k=8$ encontra os mesmos temas, com outra partição: as fronteiras entre
+grupos não coincidem (ARI 0,14 entre as duas partições), e só a NMF separa as
+eleições regionais (Madeira e Açores), enquanto só o k-médias separa
+\emph{programas e medidas} e \emph{europeias}. Com oito grupos, os temas são
+largos. Os nomes dos grupos são uma interpretação nossa a partir dos termos
+mais frequentes e dos documentos mais próximos do centro.
+
+\begin{table}
+\centering
+\caption{Grupos de k-médias ($k=8$, \emph{embeddings}, texto com máscara e
+limpo). A fração é a percentagem das 18\,757 notícias.}
+\label{tab:grupos}
+\begin{tabular}{llr}
+\hline
+Grupo & Termos de topo & \% \\
+\hline
+Presidenciais e figuras & Marcelo, Belém, candidato, Costa & 19,0 \\
+Política partidária & governo, direita, esquerda, PCP, CDS & 18,4 \\
+Candidaturas locais & câmara, lista, concelhia, CDU, vereador & 13,8 \\
+Voto e lei eleitoral & lei, voto antecipado, CNE, mesas & 12,8 \\
+Programas e medidas & euros, saúde, habitação, investimento & 11,9 \\
+Sondagens & sondagem, intenções, abstenção, inquiridos & 10,7 \\
+Debates e meios & debates, SIC, TVI, RTP, podcasts & 7,1 \\
+Europeias e UE & europeia, UE, Bruxelas, Parlamento & 6,2 \\
+\hline
+\end{tabular}
+\end{table}
+
+Os grupos acompanham o calendário eleitoral, que não entrou na aprendizagem. O
+grupo das europeias pesa 14,8\% das notícias de 2019 e 13,0\% das de 2024, e
+entre 0,8\% e 5\% em 2020--2023; as candidaturas locais pesam 30,6\% em 2017
+(ano de autárquicas); as presidenciais, 36,8\% em 2016 e 25,8\% em 2020; e
+\emph{voto e lei eleitoral} chega a 27,1\% em 2022, por causa do voto antecipado
+das legislativas de janeiro, em pandemia. É um sinal de que os grupos
+refletem acontecimentos e não ruído.
+
+Quanto aos jornais (Figura~\ref{fig:grupos-jornal}), há diferenças cujo
+intervalo de confiança da diferença para os restantes não inclui o zero. O DN
+tem mais candidaturas locais (20,4\%, contra 8,9\% a 15,9\% nos outros; diferença
+de $+8{,}6$ pontos, IC95 $+2{,}1$ a $+14{,}8$) e menos notícias de debates (3,1\%;
+$-5{,}2$ pontos, IC95 $-6{,}6$ a $-3{,}8$); o Expresso tem mais debates (12,2\%;
+$+6{,}2$ pontos, IC95 $+4{,}5$ a $+7{,}9$) e menos candidaturas locais e
+\emph{programas e medidas}; o JN tem mais \emph{voto e lei eleitoral} (19,6\%;
+$+7{,}6$ pontos, IC95 $+4{,}2$ a $+11{,}3$). Em 20 das 48 combinações de jornal e
+grupo o intervalo exclui o zero, sem correção para comparações múltiplas (com 5\%
+de erro seriam de esperar cerca de duas por acaso), pelo que só as diferenças
+maiores devem ser lidas como efeito. Muitas ficam com intervalos largos (o do DN
+em candidaturas locais tem 13 pontos de amplitude).
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{figuras/grupos_jornal.pdf}
+\caption{Fração de notícias de cada jornal em cada grupo (k-médias, $k=8$), com
+IC95 de Wilson. A linha a tracejado é a fração no corpus todo.}
+\label{fig:grupos-jornal}
+\end{figure}
+
+Estas diferenças descrevem a composição do que passou no filtro de recolha, não
+necessariamente a cobertura real de cada jornal: a revocação do filtro varia
+muito por jornal (cerca de 0,79 no DN e 0,43 no Público,
+Secção~\ref{sec:prefiltro}), e um jornal pode parecer menos presente num tema
+apenas porque o filtro deixou passar menos dos seus textos.
+
+\subsection{Picos de cobertura}
+\label{sec:res-picos}
+Com $z\ge 3{,}5$ a série semanal tem 18 picos (Figura~\ref{fig:picos}); 11
+(61\%) tocam a janela de uma eleição, contra 15\% esperados por acaso
+($p<0{,}001$ na permutação). Variando o limiar de 3 a 5 a precisão sobe de 62\%
+para 77\% e o número de picos desce de 21 para 13. Do lado inverso, 11 das 17
+eleições do período (65\%) têm um pico na sua janela. Os picos mais altos são as
+semanas das europeias de 2019 (467 notícias numa semana), das autárquicas de
+2017 (296), das presidenciais de 2016 (275) e das autárquicas de 2021 (304).
+
+As seis eleições sem pico são cinco regionais (Açores em 2015, 2016, 2020 e 2024; Madeira
+em maio de 2024) e as legislativas de 2024 ($z=3{,}2$, logo abaixo do
+limiar). Têm em comum o facto de se verem pouco na série total: as regionais
+são poucas notícias, e as de 2020 coincidem com a pré-campanha das presidenciais.
+Na série de cada tipo, com o seu calendário, as 17 eleições têm pico, mas a
+precisão cai (11\% a 44\%), porque essas séries são menores e têm mais picos
+que não são eleições.
+
+Dos sete picos não explicados, a julgar pelo título de exemplo de cada semana, dois
+são anúncios de candidaturas presidenciais fora da janela (Bloco em maio de
+2020, Ana Gomes em setembro), um é o pós-eleitoral das legislativas de 2015
+(formação de Governo) e quatro são semanas pequenas de 2018 (19 a 49 notícias,
+um ano sem eleições) sobre assuntos tangenciais, possivelmente falsos
+positivos do filtro de recolha. Logo o calendário subestima a precisão real:
+ele não sabe que um anúncio de candidatura é cobertura eleitoral.
+
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{figuras/picos.pdf}
+\caption{Notícias por semana. As faixas cinzentas são as janelas de 21 dias
+antes a 7 dias depois de cada eleição; os triângulos são os picos ($z\ge3{,}5$).}
+\label{fig:picos}
+\end{figure}
+
+A série mede o que passou no filtro e foi preservado pelo Arquivo.pt, não a
+cobertura total; a menor atividade em 2023--2024 pode ter, em parte, essa
+origem.
+
 \section{Discussão}
 % Análise de falhas por categorias, resposta à pergunta com pelo menos
 % três conclusões acionáveis, custo computacional.
 
+\subsection{Custo computacional}
+\label{sec:custo}
+Todas as medições foram feitas em CPU, num portátil (AMD Ryzen 7 5800HS, 16
+fios lógicos, 15,8~GB de RAM, sem GPU, Python 3.14, scikit-learn 1.9). Cada
+etapa correu num processo próprio, para o pico de memória ser só dela, repetida
+três vezes; reporta-se a mediana (os tempos variam no máximo 7\% entre repetições; só o percentil 95 da
+latência chega a 12\%). A memória é o pico
+acima da que os dados já ocupam, e não o pico absoluto, que incluiria o
+carregamento do corpus inteiro e nada diria sobre o custo do método. Usou-se só
+o conjunto de desenvolvimento, para não abrir o de teste.
+
+\begin{table}
+\centering
+\caption{Custo de cada etapa (mediana de três repetições).}
+\label{tab:custo}
+\begin{tabular}{lrrr}
+\hline
+Etapa & Tempo & Memória & Tamanho \\
+\hline
+TF-IDF + SVM: treino (15\,005 notícias) & 15,2 s & $+355$ MB & 22,6 MB \\
+\quad pré-processar, TF-IDF, SVM & 3,1 + 9,0 + 3,1 s & & \\
+TF-IDF + SVM: inferência & 0,94 ms/notícia & & \\
+\quad lote de 1\,000 notícias & 0,50 s & & \\
+Embeddings de frases, 12 fios & 79 s/1\,000 notícias & $+500$ MB & 118 M parâm. \\
+Embeddings de frases, 1 fio & 244 s/1\,000 notícias & & \\
+K-médias ($k=8$) / NMF ($k=8$) & 2,1 s / 1,9 s & $+65$ MB & \\
+Regras de partidos / spaCy (NER) & 1,1 / 55,6 ms/notícia & $+19$ MB & \\
+Picos (5\,000 permutações) & 0,27 s & $+2$ MB & \\
+\hline
+\end{tabular}
+\end{table}
+
+\emph{Porque se escolheu o TF-IDF com SVM.} O melhor classificador é também o
+mais barato. Treina em 15 s e classifica uma notícia, desde o texto em bruto,
+em cerca de 1 ms (percentil 95: 1,9 ms). Já as \emph{embeddings} custam 79 s por
+mil notícias, cerca de 160 vezes mais do que a inferência completa do TF-IDF
+com SVM, e ficam muito abaixo no F1-macro (0,80 contra 0,955 na validação
+cruzada do desenvolvimento). Pagar 160 vezes mais para obter pior resultado não se justifica
+no classificador; no agrupamento justifica-se, porque é onde as
+\emph{embeddings} dão os grupos por assunto. Calcular as \emph{embeddings} do
+corpus inteiro (21\,143 notícias) leva cerca de 28 minutos por variante do
+texto (79 s por mil, em extrapolação linear), com 12 fios; com um só fio, três
+vezes mais. O modelo tem 118 milhões de parâmetros (cerca de 0,47~GB em
+\emph{float32}, calculado) e a sua latência, de 70 ms por notícia, é aceitável
+para uma análise por lotes, mas não para uma aplicação interativa.
+
+\emph{O que custou a procura da configuração.} O custo maior não foi o modelo
+final, mas a exploração. A grelha da classificação (70 configurações, cinco
+dobras) soma cerca de 82 minutos de treino, e a do agrupamento (40
+configurações de k-médias e 16 de NMF) cerca de 11 minutos. Estes tempos vêm
+das execuções da validação cruzada, que correram com outros processos em
+paralelo, pelo que são majorantes (o treino do SVM demorou 5,2 s por dobra na
+validação cruzada e 3,1 s medido em isolamento, apesar de nesta usar mais
+dados).
+
+\emph{Recolha.} Foi a etapa mais demorada em tempo de relógio: 1\,203 pedidos de
+pesquisa à API do Arquivo.pt, 65\,525 s (18,2 h) no total, e o descarregamento
+de 42\,860 páginas, das quais a última corrida (16\,680 páginas) correu a cerca de 150
+por minuto, ou seja, uns 1,9 h. O tempo inclui pausas para respeitar o limite
+de pedidos e repetições após falhas, que não separámos; reflete o limite do
+serviço e não a capacidade da máquina.
+
+\emph{Modelos de linguagem e serviços externos.} O \emph{pipeline} não usa
+nenhum modelo de linguagem generativo nem serviço pago: zero \emph{tokens} e
+custo monetário nulo. O Arquivo.pt é de acesso gratuito. O assistente de IA
+utilizado no desenvolvimento está descrito no Anexo~B. Não se mediu o consumo
+de energia.
+
 \section{Considerações Éticas e Limitações}
 
 \subsection{Limitações}
+\label{sec:limitacoes}
 \begin{itemize}
 \item \textbf{Construção do corpus por palavras-chave.} A API do Arquivo.pt
 pesquisa por termos, pelo que as notícias que tratam uma eleição sem usar o
