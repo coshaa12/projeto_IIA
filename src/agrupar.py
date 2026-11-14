@@ -38,7 +38,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score, silhouette_score
 from sklearn.preprocessing import normalize
 
-from src.preprocessar import configuracoes, preparar
+from src.preprocessar import VERSAO_MASCARA, configuracoes, preparar
 
 SEMENTE = 42
 GRELHA_K = [3, 5, 8, 10, 12, 15, 20, 25, 30, 40]
@@ -71,7 +71,9 @@ def tfidf(df, variante, pasta):
     """Matriz TF-IDF (esparsa) e vocabulário, em cache (o pré-processamento demora uns minutos)."""
     f, g, h = pasta / f"tfidf_{variante}.npz", pasta / f"vocab_{variante}.txt", pasta / f"impressao_{variante}.txt"
     # impressão digital dos textos: sem ela, uma cache de uma versão anterior do texto seria reutilizada em silêncio
-    imp = hashlib.md5("\x00".join(df["texto"]).encode("utf-8", "ignore")).hexdigest()
+    # e a versão da máscara: o texto não muda quando a máscara muda, e a cache antiga seria reutilizada (D040)
+    marca = "\x00".join(df["texto"]) + (f"\x00mascara={VERSAO_MASCARA}" if variante == "mascara" else "")
+    imp = hashlib.md5(marca.encode("utf-8", "ignore")).hexdigest()
     if f.exists() and g.exists() and h.exists() and h.read_text() == imp:
         return sp.load_npz(f), g.read_text().split("\n")
     cfg = configuracoes()["E4" if variante == "normal" else "E8"][1]
@@ -149,7 +151,8 @@ def tabela_md(t):
 
 def grelha(df, reps, mats, args):
     if args.so in ("ambos", "kmeans"):
-        linhas = Parallel(n_jobs=args.jobs)(delayed(avaliar_k)(n, X, k, df) for n, X in reps.items() for k in GRELHA_K)
+        linhas = Parallel(n_jobs=args.jobs)(delayed(avaliar_k)(n, X, k, df) for n, X in reps.items() for k in GRELHA_K
+                                            if not args.reps or n in args.reps)
         t = pd.DataFrame(linhas)
         t.to_csv(args.pasta / "kmeans_grelha.csv", index=False)
         (args.pasta / "kmeans_grelha.md").write_text(tabela_md(t) + "\n")
@@ -219,6 +222,7 @@ def main():
     ap.add_argument("--limpo", type=Path, help="jsonl (url, texto) sem lixo de página; usar com --pasta data/agrupamento_limpo")
     ap.add_argument("--grelha", action="store_true")
     ap.add_argument("--so", choices=["ambos", "kmeans", "nmf"], default="ambos", help="com --grelha: só um dos métodos")
+    ap.add_argument("--reps", nargs="+", help="com --grelha: só estas representações no k-médias (ex.: lsa_mascara)")
     ap.add_argument("--descrever", nargs=3, metavar=("METODO", "REPRESENTACAO", "K"))
     args = ap.parse_args()
     args.pasta.mkdir(parents=True, exist_ok=True)

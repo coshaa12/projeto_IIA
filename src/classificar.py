@@ -132,6 +132,8 @@ def main():
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--texto-limpo", type=Path, help="jsonl (url, texto) sem lixo de página (src/lixo_pagina.py --gerar)")
     ap.add_argument("--ablacao", action="store_true", help="só TF-IDF com SVM (todos os C) e LR (C=30): os modelos que interessam")
+    ap.add_argument("--variantes", nargs="+", choices=["normal", "mascara"], default=["normal", "mascara"],
+                    help="variantes do texto a correr (D040: repetir só a 'mascara' depois de corrigir a máscara)")
     args = ap.parse_args()
     args.pasta.mkdir(parents=True, exist_ok=True)
 
@@ -175,7 +177,7 @@ def main():
     lista = modelos(args.rapido)
     if args.ablacao:
         lista = [m for m in lista if m[0] == "tfidf" and (m[1] == "SVM linear" or (m[1] == "LogReg" and m[2] == "C=30"))]
-    for variante in ["normal", "mascara"]:
+    for variante in args.variantes:
         docs = texto_pre(df, variante)
         for ngrama in [1, 2]:
             emb = ne.get(variante)

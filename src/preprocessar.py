@@ -62,13 +62,30 @@ def tirar_acentos(t):
     return "".join(c for c in unicodedata.normalize("NFKD", t) if not unicodedata.combining(c))
 
 
+# Máscara do tipo de eleição (D018, corrigida na D040). Duas camadas, em texto sem acentos e em minúsculas:
+#  1. as expressões que definem o rótulo (src/filtro.py), estendidas até ao fim da palavra. Sem a extensão, o padrão
+#     "autarquica" deixava o "s" de "autarquicas" como token a seguir ao marcador, e esse "s" identificava a classe
+#     (85% das autárquicas do dev contra 2-3% das outras classes);
+#  2. as formas soltas que a D018 enumera: legislativa(s), autárquica(s), presidencial/presidenciais, europeia(s),
+#     regional/regionais. A versão anterior só mascarava as expressões do filtro e deixava, por exemplo, "regional".
+# Não se mascaram os termos de contexto (autarca, autárquico, câmara, Belém, presidência, europeu...): D018.
+VERSAO_MASCARA = "D040"
+_MASCARA_FILTRO = [re.compile("(?:" + p.pattern + r")\w*") for p in TIPOS.values()]
+_MASCARA_SOLTAS = re.compile(r"\b(?:legislativas?|autarquicas?|presidencia(?:l|is)|europeias?|regiona(?:l|is))\b")
+
+
+def mascarar_tipo(texto):
+    """Texto sem acentos e em minúsculas, com as menções ao tipo de eleição substituídas pelo marcador neutro."""
+    texto = sem_acentos(texto)
+    for padrao in _MASCARA_FILTRO:
+        texto = padrao.sub(f" {MASCARA} ", texto)
+    return _MASCARA_SOLTAS.sub(f" {MASCARA} ", texto)
+
+
 def preparar(texto, cfg, lemas=None):
     """Lista de tokens de `texto` segundo `cfg` (chaves de BASE). `lemas`: lemas já calculados (radical='lema')."""
     if cfg["mascara"]:
-        # as mesmas expressões que definem o rótulo (src/filtro.py), em texto sem acentos e minúsculas
-        texto = sem_acentos(texto)
-        for padrao in TIPOS.values():
-            texto = padrao.sub(f" {MASCARA} ", texto)
+        texto = mascarar_tipo(texto)
     toks = lemas if lemas is not None else TOKEN.findall(texto)
     if cfg["minusculas"] or cfg["mascara"]:
         toks = [t.lower() for t in toks]
