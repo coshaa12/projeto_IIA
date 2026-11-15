@@ -252,14 +252,25 @@ comprometendo a segunda componente da pergunta de investigação. O filtro do
 segunda amostra de 180 notícias que ele deixou sem tipo de eleição (30 por
 jornal): 86 (47,8\%; IC 95\%: 40,6\% a 55,0\%) eram, para os anotadores, do
 âmbito. Na amostra do pré-filtro, a proporção de notícias do âmbito foi de
-\pend{X\% (IC 95\%: \ldots)}, e a revocação conjunta dos dois passos é de
-\pend{X (IC 95\%: \ldots)}, \pend{com/sem} diferenças assinaláveis entre
-jornais.
+7,1\% (13 de 182; IC 95\%: 4,2\% a 11,8\%). Extrapolando por jornal as três
+amostras para os respetivos universos, a revocação conjunta dos dois passos é
+de 0,62 (IC 95\%: 0,55 a 0,69), com diferenças assinaláveis entre jornais: de
+0,46 no \emph{Expresso} a 0,79 no DN. No JN e no \emph{Observador}, nenhuma das
+rejeitadas da amostra era do âmbito (0 em 29 e 0 em 28), o que não quer dizer
+que o pré-filtro não perca nada nesses jornais: com amostras deste tamanho, o
+limite superior do IC 95\% da proporção é de cerca de 12\%. Estes valores usam
+as respostas finais da revisão manual (quando o segundo anotador discordava do
+primeiro, decidiu um terceiro, por maioria); só com a primeira opinião, a
+proporção seria de 10,4\% e a revocação conjunta de 0,55. As exclusões por
+secção internacional ou de desporto, por texto curto, por eleição estrangeira e
+por eleições fora do âmbito não foram amostradas, pelo que a revocação conjunta
+é um majorante.
 % Fontes: 198, 33 por jornal e 182 com texto: docs/diario.md, linhas 134-135; 30 por jornal: data/avaliacao_filtro/B_por_jornal.csv;
 % 86/180, IC: data/avaliacao_filtro/avaliacao.json (B_no_ambito). Não depende da 2.a/3.a opinião: nenhuma das 180 do B lá entrou;
 % as 2 do B em discordancias.csv (ids 181 e 311) são comuns, decididas por maioria de 3 em 4 (D027).
-% Os \pend esperam a resolução das discordâncias do grupo A (segunda e terceira opinião, D029/D034).
-% Só com a primeira opinião: 19/182 = 10,4% e revocação total 0,55 (avaliacao.json: A_no_ambito, extrapolacao).
+% 13/182, revocação conjunta e por jornal: data/avaliacao_filtro_final/resultado.md (src/avaliar_filtro_final.py, cenário final;
+% IC da revocação por bootstrap dentro de cada jornal, 5 000 réplicas). Primeira opinião: data/avaliacao_filtro/avaliacao.json.
+% Wilson 0/29 e 0/28: limite superior 0,117 e 0,121. Exclusões não amostradas: src/avaliar_filtro.py, função extrapolar.
 
 \subsection{Rótulos}
 O enunciado do cenário sugere a secção do jornal como rótulo. No entanto,
@@ -284,8 +295,13 @@ continuem a servir de verificação independente: nessas notícias, o tipo
 atribuído pelo filtro coincide com o da secção em 89,8\% dos casos (93,0\% nas
 1\,894 usadas na classificação). O rótulo é ainda validado manualmente numa
 amostra de 180 notícias do conjunto de desenvolvimento (30 por jornal),
-anotadas sem acesso ao rótulo do filtro
-\pend{resultados: precisão do âmbito e do tipo, com IC}.
+anotadas sem acesso ao rótulo do filtro: 153 (85,0\%; IC 95\%: 79,1\% a
+89,5\%) eram do âmbito e, destas, o filtro atribuiu o tipo certo a 147
+(96,1\%; IC 95\%: 91,7\% a 98,2\%). Só com a primeira opinião, os valores
+seriam de 86,1\% e 94,2\%; aplicando às notícias que só um anotador viu a taxa
+de correção observada nas que foram revistas, de 81,6\% e 95,9\%.
+% Fonte: data/avaliacao_filtro_final/resultado.md (cenários final e extrapolado; src/avaliar_filtro_final.py, D034);
+% primeira opinião: data/avaliacao_filtro/avaliacao.json (C_precisao_ambito, C_acerto_tipo_dado_ambito).
 % Fonte: data/split/split.csv, colunas tipo, tipo_seccao e para_classificacao, sem duplicados
 % (Expresso 907 + RTP 764 = 1671 de 2111; coincide 1895/2111; 1762/1894). Amostra: D025, docs/diario.md linha 170.
 
@@ -669,10 +685,11 @@ IC95 de Wilson. A linha a tracejado é a fração no corpus todo.}
 \end{figure}
 
 Estas diferenças descrevem a composição do que passou no filtro de recolha, não
-necessariamente a cobertura real de cada jornal: a revocação do filtro varia
-muito por jornal (cerca de 0,79 no DN e 0,43 no Público,
-Secção~\ref{sec:prefiltro}), e um jornal pode parecer menos presente num tema
-apenas porque o filtro deixou passar menos dos seus textos.
+necessariamente a cobertura real de cada jornal: a revocação conjunta do
+pré-filtro e do filtro varia muito por jornal (de 0,46 no \emph{Expresso} a
+0,79 no DN, Secção~\ref{sec:prefiltro}), e um jornal pode parecer menos
+presente num tema apenas porque o filtro deixou passar menos dos seus textos.
+% Fonte: data/avaliacao_filtro_final/resultado.md, por jornal, cenário final (antes: 0,79 DN e 0,43 Público, só com a primeira opinião).
 
 \subsection{Picos de cobertura}
 \label{sec:res-picos}
