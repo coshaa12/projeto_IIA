@@ -12,7 +12,8 @@
 %
 \begin{document}
 %
-\title{Título do Trabalho}
+\title{Cobertura das eleições portuguesas em 10 anos (2015--2024): tipo, temas, picos e protagonistas}
+\titlerunning{Cobertura das eleições portuguesas em 10 anos}
 %
 \author{David José Barbosa Alves\inst{1} \and
 Diogo Alves Ferreira\inst{1} \and
@@ -112,7 +113,7 @@ O Sentence-BERT~\cite{reimers2019sbert} adapta o BERT com redes siamesas para
 obter vetores de frases comparáveis por cosseno, e reduz a procura do par mais
 parecido entre 10\,000 frases de cerca de 65 horas para cerca de 5
 segundos, mantendo a exatidão do BERT. É a família do modelo que usamos
-(\texttt{paraphrase-multilingual-MiniLM-L12-v2}, cujo cartão pede que se cite este
+(\texttt{paraphrase-\allowbreak multilingual-\allowbreak MiniLM-\allowbreak L12-v2}, cujo cartão pede que se cite este
 artigo). Reimers e Gurevych~\cite{reimers2020multilingual} propõem estender
 modelos de frases a outras línguas por destilação, com um aluno treinado em
 traduções para imitar o professor, e demonstram o método em mais de 50 línguas.
@@ -135,11 +136,11 @@ k-médias, em que o número de grupos é uma escolha, e uma NMF em paralelo para
 interpretação. Para escolher o número de grupos recorremos à estabilidade: Ben-Hur
 et al.~\cite{benhur2002stability} medem a estabilidade de uma partição pela
 similaridade entre agrupamentos obtidos de subamostras dos dados e usam-na para
-definir, de forma racional, um número de grupos; a nossa estabilidade é uma variante mais simples,
-entre sementes do algoritmo, que mede a dependência da inicialização e
-não de uma perturbação dos dados. A silhueta~\cite{rousseeuw1987silhouettes},
+definir, de forma racional, um número de grupos; a nossa estabilidade segue a mesma ideia (pares de subamostras de 80\% das notícias) e mede também a variação entre sementes do algoritmo.
+
+A silhueta~\cite{rousseeuw1987silhouettes},
 que mede a separação dos grupos, foi muito baixa em todos os $k$ no nosso
-corpus (0,03 a 0,09), e não discrimina. Quanto à qualidade dos tópicos, a
+corpus (0,02 a 0,08), e não discrimina. Quanto à qualidade dos tópicos, a
 coerência não é uma medida única: Röder et al.~\cite{roder2015coherence}
 propõem um quadro para construir medidas a partir de componentes e mostram que
 algumas combinações novas se correlacionam melhor com a avaliação humana do que
@@ -214,6 +215,25 @@ O ano de 2025 foi excluído porque, devido ao intervalo entre a recolha e a
 disponibilização pública dos conteúdos pelo Arquivo.pt, não foi encontrada
 nenhuma notícia publicada nesse ano.
 
+\emph{Licença e termos de utilização.} Nas páginas de informação legal do
+Arquivo.pt não consta nenhuma licença para os conteúdos arquivados nem para a
+API. Os termos de utilização~\cite{arquivo2026termos} dão acesso gratuito aos
+conteúdos para apoio a trabalhos educativos, científicos ou de investigação,
+proíbem o uso comercial, a distribuição e a modificação dos conteúdos (salvo
+disposição legal em contrário) e pedem que se cite o Arquivo.pt como fonte, com
+a data de acesso. As páginas pertencem aos seus autores, aqui os jornais, e o
+utilizador é responsável pelo cumprimento da lei dos direitos de autor. O nosso
+uso é de investigação e não comercial; a fonte é [fonte: Arquivo.pt, 02/11/2026
+a 09/11/2026]. Como os termos proíbem a distribuição, o repositório não inclui
+os textos nem o HTML, mas os \emph{scripts} que os recolhem. A recolha respeita o
+limite da API (250 pedidos por minuto e por endereço IP): os \emph{scripts}
+esperam 0,3 s entre pedidos.
+% Fontes (nível A: páginas oficiais lidas em 2026-11-15; ver docs/referencias.md): sobre.arquivo.pt/pt/informacao-legal/termos-e-condicoes/ (acesso gratuito; fins educativos, científicos
+% ou de investigação; uso comercial vedado; sem distribuição nem modificação; citar fonte e data), sobre.arquivo.pt/pt/ajuda/acesso-a-conteudos-arquivados/ (vários autores),
+% github.com/arquivo/pwa-technologies/wiki/APIs (250 pedidos por 60 s por IP). Nenhuma página lida indica licença. Pausa de 0,3 s: src/arquivo.py, linha 15.
+% Datas de acesso: sondagem em 02/11 (diário), pesquisa até 04/11 (data/recolha/pesquisa.log), descarga até 04/11 e amostra de rejeitadas até 09/11 (descarregar.log, noticias.jsonl).
+% Não verificado: https://sobre.arquivo.pt/pt/colabore/conjuntos-de-dados-para-investigacao/ (pode trazer termos de dados abertos).
+
 \subsection{Âmbito}
 O corpus inclui apenas notícias cujo assunto principal seja uma das cinco
 eleições públicas do sistema político português: autárquicas, legislativas,
@@ -251,12 +271,16 @@ estimada numa amostra de 198 notícias rejeitadas (33 por jornal), das quais
 as 182 com texto foram anotadas manualmente. A estratificação é necessária
 porque uma perda desigual entre jornais (por exemplo, devido a estilos de
 titulação diferentes) poderia produzir diferenças de cobertura artificiais,
-comprometendo a segunda componente da pergunta de investigação. O filtro do
+comprometendo a segunda componente da pergunta de investigação.
+
+O filtro do
 âmbito, aplicado depois da descarga, tem a sua própria perda, medida numa
 segunda amostra de 180 notícias que ele deixou sem tipo de eleição (30 por
 jornal): 86 (47,8\%; IC 95\%: 40,6\% a 55,0\%) eram, para os anotadores, do
 âmbito. Na amostra do pré-filtro, a proporção de notícias do âmbito foi de
-7,1\% (13 de 182; IC 95\%: 4,2\% a 11,8\%). Extrapolando por jornal as três
+7,1\% (13 de 182; IC 95\%: 4,2\% a 11,8\%).
+
+Extrapolando por jornal as três
 amostras para os respetivos universos, a revocação conjunta dos dois passos é
 de 0,62 (IC 95\%: 0,55 a 0,69), com diferenças assinaláveis entre jornais: de
 0,46 no \emph{Expresso} a 0,79 no DN. No JN e no \emph{Observador}, nenhuma das
@@ -276,6 +300,21 @@ por eleições fora do âmbito não foram amostradas, pelo que a revocação con
 % IC da revocação por bootstrap dentro de cada jornal, 5 000 réplicas). Primeira opinião: data/avaliacao_filtro/avaliacao.json.
 % Wilson 0/29 e 0/28: limite superior 0,117 e 0,121. Exclusões não amostradas: src/avaliar_filtro.py, função extrapolar.
 
+A revisão manual foi feita pelos quatro membros do grupo, às cegas (sem ver o
+rótulo do filtro) e com um guia de anotação escrito de antemão. As 542 notícias
+a rever repartiram-se pelos quatro de forma estratificada por jornal e por grupo
+de amostragem, e 40 delas, também estratificadas, foram anotadas por todos, para
+medir a concordância. Nessas 40, com as respostas originais e independentes, o
+kappa de Fleiss é de 0,865 para a decisão de estar no âmbito e de 0,869 para o
+âmbito e o tipo de eleição em conjunto, e os quatro coincidem em 35 e em 33 das
+40, respetivamente. O kappa de Cohen entre pares vai de 0,747 a 1,000 no âmbito
+e de 0,788 a 0,963 no âmbito e tipo. Os valores mais baixos são os dos três
+pares que incluem o anotador que mais vezes considerou as notícias do âmbito
+(60\% das comuns, contra 52,5\% a 55\% nos outros).
+% Fontes: data/avaliacao_filtro/concordancia.json (n_comuns 40; fleiss_ambito 0,865; fleiss_ambito_tipo 0,869; unanimes_ambito 35; unanimes_ambito_tipo 33;
+% Cohen por pares: âmbito 0,747 a 1,000, âmbito+tipo 0,788 a 0,963; taxa_s nas comuns: João 0,60, David 0,55, Diogo e Gonçalo 0,525). Protocolo: D025 e D027 (docs/decisoes.md);
+% 542 notícias e estratificação por grupo x jornal: D025. O kappa usa as respostas originais, antes de resolver discordâncias (D027).
+
 \subsection{Rótulos}
 \label{sec:rotulos}
 O enunciado do cenário sugere a secção do jornal como rótulo. No entanto,
@@ -291,7 +330,7 @@ secção continua a ser recolhida e é usada na caracterização do corpus.
 % Fonte: data/split/split.csv, colunas fonte e seccao_url, sem duplicados (21 143 notícias).
 
 As secções dedicadas a cada eleição que alguns jornais criam (por exemplo,
-\texttt{eleicoes-legislativas-2015} na RTP ou \texttt{europeias-2019} no
+\emph{eleicoes-legislativas-2015} na RTP ou \emph{europeias-2019} no
 \emph{Expresso}) são atribuídas pelos próprios jornais e, portanto,
 independentes dos critérios usados na construção do corpus. Só existem em
 2\,111 notícias do corpus final (10\%), quase quatro quintos das quais do
@@ -374,7 +413,7 @@ Total      & 21\,143 & 416 & 5\,748 & 5\,774 & 3\,421 & 3\,033 & 781 \\
 \end{tabular}
 \end{table}
 
-A Fig.~\ref{fig:cobertura} mostra o número de notícias por mês para cada tipo
+A Figura~\ref{fig:cobertura} mostra o número de notícias por mês para cada tipo
 de eleição. A cobertura concentra-se nas semanas que antecedem cada ato
 eleitoral e diminui de forma abrupta após o dia da votação, um padrão que
 fundamenta a deteção de picos descrita na Secção~\ref{sec:picos}. Os picos de 2024
@@ -399,7 +438,7 @@ Para descrever o texto antes de qualquer pré-processamento, considerou-se uma
 tokenização simples, em que cada sequência de letras e dígitos, convertida em
 minúsculas, constitui uma palavra. O corpus totaliza cerca de 10,4 milhões de
 palavras e um vocabulário de 78\,197 formas distintas, das quais 32,1\% ocorrem
-uma única vez. O comprimento das notícias varia muito (Fig.~\ref{fig:comprimento}):
+uma única vez. O comprimento das notícias varia muito (Figura~\ref{fig:comprimento}):
 a mediana é de 416 palavras e 90\% das notícias têm entre 98 e 1\,076. A RTP
 apresenta a maior dispersão, com uma proporção elevada de peças curtas. Os
 textos mais longos correspondem a acompanhamentos em direto das noites
@@ -419,7 +458,7 @@ palavra é aproximadamente inversamente proporcional à sua ordem $r$ na lista
 de frequências, isto é, $f \propto r^{-\alpha}$ com $\alpha$ próximo de 1. No
 corpus, o ajuste por mínimos quadrados em escala logarítmica, restrito às
 ordens entre 10 e 10\,000, resulta em $\alpha = 1{,}28$ ($R^2 = 0{,}986$)
-(Fig.~\ref{fig:zipf}). A relação verifica-se, portanto, na zona central da
+(Figura~\ref{fig:zipf}). A relação verifica-se, portanto, na zona central da
 distribuição. Nos extremos observam-se os desvios descritos na
 literatura~\cite{piantadosi2014zipf}: nas primeiras ordens, ocupadas por
 palavras funcionais (\emph{de}, \emph{a}, \emph{o}, \emph{que}, \emph{e}), a
@@ -453,7 +492,7 @@ tenderiam a reproduzir os cinco tipos.
 
 Seguem-se duas famílias de métodos, para que a interpretação não dependa de
 uma só. A primeira aplica k-médias a \emph{embeddings} de frases
-(\texttt{paraphrase-multilingual-MiniLM-L12-v2}~\cite{reimers2019sbert}; as primeiras cerca de 270
+(\texttt{paraphrase-\allowbreak multilingual-\allowbreak MiniLM-\allowbreak L12-v2}~\cite{reimers2019sbert}; as primeiras cerca de 270
 palavras de cada notícia, em blocos de 90, com a média dos blocos). A segunda
 aplica a fatorização não negativa de matrizes (NMF)~\cite{lee1999nmf} a uma matriz TF-IDF.
 Escolheu-se este modelo de frases por ser multilingue (cobre o português), ter
@@ -485,8 +524,9 @@ procedimento usado na partição final (10 inicializações) de duas formas: ent
 seis sementes e entre pares de subamostras de 80\% das notícias, como
 em~\cite{benhur2002stability}. O ARI médio é de 0,99 com $k=5$, 0,99 com $k=8$
 e 0,97 com $k=10$, e cai para 0,77 com $k=12$ (por subamostragem: 0,96, 0,95,
-0,92 e 0,67). Até $k=10$ a partição é estável e nenhum valor se destaca. A
-escolha de $k=8$ é, por isso, uma decisão de interpretação, feita depois de ver
+0,92 e 0,67). Até $k=10$ a partição é estável e nenhum valor se destaca.
+
+A escolha de $k=8$ é, por isso, uma decisão de interpretação, feita depois de ver
 a grelha: com $k=5$, os debates juntam-se à organização do voto e as
 presidenciais à política partidária, temas que a pergunta de investigação quer
 separar. Com $k=10$, os outros grupos mantêm-se e o grupo \emph{voto e lei
@@ -530,7 +570,9 @@ frequente nas notícias dessa semana, segundo o rótulo do filtro, for o da
 eleição cuja janela a semana toca; e uma eleição só tem pico se algum pico
 explicado deste modo tocar a sua janela. O primeiro critério mede se a atenção
 aumenta perto das eleições; o segundo, se é a própria eleição que a faz
-aumentar. Como as janelas
+aumentar.
+
+Como as janelas
 cobrem 15\% das semanas, uma coincidência não é prova de causa. Por isso
 compara-se com o acaso (a precisão esperada se os picos caíssem em semanas
 aleatórias) e com um teste de permutação que roda a série inteira um certo
@@ -709,7 +751,7 @@ dobras) e no teste (F1-macro agregado sobre as previsões todas juntas; IC95 por
 \emph{bootstrap} de notícias, 2\,000 réplicas).}
 \label{tab:res-teste}
 \small
-\begin{tabular}{lcccc}
+\begin{tabular}{lcc@{\hspace{1.5em}}c@{\hspace{1.2em}}c}
 \hline
 Modelo & CV & Teste & IC95 & Exatidão \\
 \hline
