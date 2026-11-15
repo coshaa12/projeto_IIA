@@ -1055,6 +1055,106 @@ partidos antigos ou movimentos independentes) continuam a contar como
 omissões.
 % Fontes: D045 e D048 (docs/decisoes.md): a v2 não entra em testes de significância.
 
+\subsection{Partidos e candidatos mais mencionados}
+\label{sec:res-entidades}
+Aplicámos a versão~1 do extrator às 18\,757 notícias com tipo de eleição (texto
+cortado às 1\,200 palavras) e contámos, em cada tipo e em cada jornal, a
+proporção de notícias que mencionam cada partido e cada candidato (presença, não
+número de menções). As medidas da secção anterior aplicam-se aqui: nos partidos,
+a precisão é 0,950 e a revocação 0,890; nos candidatos, 0,480 e 0,744. A lista de
+candidatos lê-se, por isso, como a das pessoas políticas em destaque e não como
+a dos candidatos. Os resultados são descritivos: não os sujeitámos a testes de
+significância.
+% Fontes: D049 (docs/decisoes.md); data/extracao/entidades/resumo.md, agregado.csv e cobertura.csv (src/entidades.py, 18 757 notícias, extrator v1 sha256 2d70764c...).
+
+O PS lidera nas europeias, nas legislativas e nas presidenciais, e o PSD nas
+autárquicas (0,689 contra 0,674) e nas regionais (0,799 contra 0,691)
+(Tabela~\ref{tab:entidades-tipo}). As notícias das presidenciais mencionam menos
+partidos (0,663 têm algum, contra 0,887 nas autárquicas e 0,912 nas regionais),
+e as regionais mencionam mais partidos pequenos (PAN 0,444, Chega 0,417 e IL
+0,397).
+
+\begin{table}
+\centering
+\caption{Proporção de notícias que mencionam cada partido, por tipo de eleição (extrator versão~1; presença, não menções).}
+\label{tab:entidades-tipo}
+\small
+\begin{tabular}{lccccc}
+\hline
+ & Autárquicas & Europeias & Legislativas & Presidenciais & Regionais \\
+\hline
+PS & 0,67 & 0,52 & 0,58 & 0,43 & 0,69 \\
+PSD & 0,69 & 0,43 & 0,51 & 0,28 & 0,80 \\
+CDS-PP & 0,43 & 0,29 & 0,33 & 0,18 & 0,65 \\
+BE & 0,29 & 0,24 & 0,28 & 0,22 & 0,40 \\
+PCP & 0,22 & 0,17 & 0,24 & 0,23 & 0,36 \\
+CDU & 0,32 & 0,15 & 0,15 & 0,02 & 0,30 \\
+Chega & 0,11 & 0,11 & 0,18 & 0,17 & 0,42 \\
+IL & 0,08 & 0,11 & 0,15 & 0,10 & 0,40 \\
+PAN & 0,13 & 0,12 & 0,17 & 0,06 & 0,44 \\
+Livre & 0,03 & 0,08 & 0,11 & 0,06 & 0,13 \\
+\hline
+Com algum partido & 0,89 & 0,77 & 0,80 & 0,66 & 0,91 \\
+Com algum candidato & 0,83 & 0,69 & 0,70 & 0,85 & 0,82 \\
+Notícias & 5\,748 & 3\,033 & 5\,774 & 3\,421 & 781 \\
+\hline
+\end{tabular}
+\end{table}
+% Fonte: data/extracao/entidades/agregado.csv (dimensao=tipo) e cobertura.csv; 18\,757 notícias, D049.
+
+Nos candidatos, a lista é dominada por figuras nacionais. O António Costa é o
+mais mencionado nas autárquicas (0,154), nas europeias (0,228) e nas
+legislativas (0,280), e aparece em todos os tipos, o que sugere que a lista capta
+o papel das pessoas e não a candidatura. Nas presidenciais lidera Marcelo Rebelo
+de Sousa (0,491), seguido de Marisa Matias (0,229) e Ana Gomes (0,214); nas
+regionais, Miguel Albuquerque (0,342). Um erro do extrator é visível: \emph{Iniciativa
+Liberal} aparece como candidato nas regionais (0,061), porque o spaCy marca o
+nome do partido como pessoa.
+% Fontes: resumo.md, secção "Por tipo de eleição", Top 10 candidatos. Costa 0,154/0,228/0,280 e 0,077 a 0,169 nos outros; "Iniciativa Liberal": D049 (48 notícias nas regionais).
+
+Entre jornais (Tabela~\ref{tab:entidades-jornal}) a ordem dos partidos é muito
+parecida: PS, PSD e CDS-PP são os três mais mencionados nos seis. As maiores
+diferenças estão nos partidos recentes: o Chega é mencionado em 0,238 das
+notícias do Observador e em 0,072 das do DN. Esta comparação tem um problema que
+medimos: os jornais cobrem períodos diferentes. No DN, 62\% das notícias são de
+2018 ou anteriores, contra 24\% a 35\% nos outros jornais; a diferença pode
+refletir o período (o Chega só existe desde 2019) e não o jornal. Não
+controlámos o período nem corrigimos comparações múltiplas, por isso estas
+diferenças não se interpretam como causais.
+% Fontes: resumo.md, "Por jornal"; Chega: agregado.csv (dn 0,072; observador 0,238); períodos: data/split/split.csv (para_classificacao, ano de data_pub), D049.
+
+\begin{table}
+\centering
+\caption{Proporção de notícias que mencionam cada partido, por jornal (mesmas notícias e extrator da Tabela~\ref{tab:entidades-tipo}).}
+\label{tab:entidades-jornal}
+\small
+\begin{tabular}{lcccccc}
+\hline
+ & DN & Expresso & JN & Observador & Público & RTP \\
+\hline
+PS & 0,65 & 0,53 & 0,55 & 0,58 & 0,57 & 0,52 \\
+PSD & 0,62 & 0,47 & 0,50 & 0,53 & 0,50 & 0,46 \\
+CDS-PP & 0,42 & 0,29 & 0,31 & 0,34 & 0,32 & 0,32 \\
+BE & 0,31 & 0,23 & 0,25 & 0,29 & 0,24 & 0,29 \\
+PCP & 0,26 & 0,21 & 0,20 & 0,23 & 0,20 & 0,22 \\
+CDU & 0,29 & 0,14 & 0,15 & 0,17 & 0,13 & 0,18 \\
+Chega & 0,07 & 0,18 & 0,13 & 0,24 & 0,14 & 0,19 \\
+IL & 0,06 & 0,13 & 0,10 & 0,19 & 0,12 & 0,16 \\
+PAN & 0,13 & 0,12 & 0,14 & 0,17 & 0,13 & 0,19 \\
+Livre & 0,05 & 0,07 & 0,06 & 0,09 & 0,08 & 0,09 \\
+\hline
+Com algum partido & 0,85 & 0,78 & 0,78 & 0,77 & 0,81 & 0,78 \\
+Com algum candidato & 0,83 & 0,76 & 0,74 & 0,76 & 0,74 & 0,73 \\
+Notícias & 4\,333 & 3\,561 & 1\,879 & 3\,846 & 3\,123 & 2\,015 \\
+\hline
+\end{tabular}
+\end{table}
+% Fonte: data/extracao/entidades/agregado.csv (dimensao=jornal) e cobertura.csv; D049.
+
+Limites: variantes do mesmo nome contam como entidades diferentes, os partidos
+fora do dicionário (18) não aparecem, e o tipo de eleição vem do filtro de
+palavras-chave (Secção~\ref{sec:rotulos}).
+
 \section{Discussão}
 % Análise de falhas por categorias, resposta à pergunta com pelo menos
 % três conclusões acionáveis, custo computacional.
