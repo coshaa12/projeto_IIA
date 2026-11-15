@@ -43,6 +43,7 @@ SEMENTE = 42
 N_BOOT = 2000
 PARTICULAS = {"de", "da", "do", "das", "dos", "e"}
 NIVEIS = ["exato", "principal", "permissivo"]
+COBERTOS = set(PARTIDOS)  # D044: partidos que o dicionário do extrator cobre (medida secundária)
 METODOS = {"partidos": ["partidos_dic", "partidos_spacy"], "candidatos": ["cand_contexto", "cand_figuras", "cand_uniao"]}
 
 
@@ -135,6 +136,10 @@ def emparelhar_part(verdade, prev):
     return len(v & p), len(v), len(p)
 
 
+def filtrar(verdade, verd):
+    return verdade if verd == "toda" else [x for x in verdade if partido(x) in COBERTOS]
+
+
 def contar(tarefa, verdade, prev, nivel="principal"):
     return emparelhar_part(verdade, prev) if tarefa == "partidos" else emparelhar_cand(verdade, prev, nivel)
 
@@ -222,12 +227,27 @@ def avaliar(info, verdade, prev, anot_comuns, saida, rotulo):
         niveis = ["-"] if tarefa == "partidos" else NIVEIS
         for metodo in metodos:
             for nivel in niveis:
-                for tipo, ids in [("todos", list(info["id"]))] + [(t, list(g["id"])) for t, g in info.groupby("tipo")]:
-                    cont = [contar(tarefa, verdade[i][tarefa], prev[i][metodo], nivel if nivel != "-" else "principal")
-                            for i in ids]
-                    m = metricas(cont, rng)
-                    linhas.append({"tarefa": tarefa, "metodo": metodo, "nivel": nivel, "tipo": tipo, **m})
+                for verd in (["toda", "cobertos"] if tarefa == "partidos" else ["toda"]):
+                    for tipo, ids in [("todos", list(info["id"]))] + [(t, list(g["id"])) for t, g in info.groupby("tipo")]:
+                        cont = [contar(tarefa, filtrar(verdade[i][tarefa], verd), prev[i][metodo],
+                                       nivel if nivel != "-" else "principal") for i in ids]
+                        m = metricas(cont, rng)
+                        linhas.append({"tarefa": tarefa, "metodo": metodo, "nivel": nivel, "verdade": verd, "tipo": tipo, **m})
     met = pd.DataFrame(linhas)
+
+    # por anotador, nas notícias individuais (D044): partidos com a verdade toda; candidatos ao nível principal
+    por_anot = []
+    ind = info[info["subgrupo"] == "individual"]
+    for a, g in ind.groupby("anotador"):
+        ids = list(g["id"])
+        vazias = sum(1 for i in ids if not verdade[i]["partidos"] and not verdade[i]["candidatos"])
+        for tarefa, metodos in METODOS.items():
+            for metodo in metodos:
+                m = metricas([contar(tarefa, verdade[i][tarefa], prev[i][metodo]) for i in ids], rng)
+                por_anot.append({"anotador": a, "n_noticias": len(ids), "linhas_vazias": vazias, "tarefa": tarefa,
+                                 "metodo": metodo, "n_verdade": m["n_verdade"], "n_previsao": m["n_previsao"], "vp": m["vp"],
+                                 "precisao": m["precisao"], "revocacao": m["revocacao"], "f1": m["f1"]})
+    por_anot = pd.DataFrame(por_anot)
 
     conc = []
     for tarefa in METODOS:
@@ -245,30 +265,38 @@ def avaliar(info, verdade, prev, anot_comuns, saida, rotulo):
 
     saida.mkdir(parents=True, exist_ok=True)
     met.round(4).to_csv(saida / "metricas.csv", index=False)
+    por_anot.round(4).to_csv(saida / "por_anotador.csv", index=False)
     conc.round(4).to_csv(saida / "concordancia.csv", index=False)
     f = lambda x: f"{x:.3f}" if isinstance(x, float) and not math.isnan(x) else "-"
     fi = lambda t: f"{t[0]:.3f}-{t[1]:.3f}" if not any(math.isnan(v) for v in t) else "-"
     md = [f"# Avaliação da extração (T8, D044) — {rotulo}", "",
           f"Notícias: {len(info)} ({(info['subgrupo'] == 'comum').sum()} comuns). Candidatos ao nível principal salvo indicação.", "",
-          "| tarefa | método | nível | VP | verdade | previsão | precisão | Wilson | bootstrap | revocação | Wilson | bootstrap | F1 | P macro | R macro |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "Partidos: verdade 'toda' = medida principal (partidos fora do dicionário contam como omissões); 'cobertos' = só os "
+          f"{len(COBERTOS)} partidos do dicionário (secundária).", "",
+          "| tarefa | método | nível | verdade | VP | n verdade | n previsão | precisão | Wilson | bootstrap | revocação | Wilson | bootstrap | F1 | P macro | R macro |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in met[met["tipo"] == "todos"].itertuples():
-        md.append(f"| {r.tarefa} | {r.metodo} | {r.nivel} | {r.vp} | {r.n_verdade} | {r.n_previsao} | {f(r.precisao)} | "
+        md.append(f"| {r.tarefa} | {r.metodo} | {r.nivel} | {r.verdade} | {r.vp} | {r.n_verdade} | {r.n_previsao} | {f(r.precisao)} | "
                   f"{fi(r.precisao_wilson)} | {fi(r.precisao_boot)} | {f(r.revocacao)} | {fi(r.revocacao_wilson)} | "
                   f"{fi(r.revocacao_boot)} | {f(r.f1)} | {f(r.precisao_macro)} | {f(r.revocacao_macro)} |")
     md += ["", "Por tipo de eleição (partidos_dic; cand_uniao ao nível principal): precisão / revocação / F1", "",
            "| tipo | partidos | candidatos |", "|---|---|---|"]
     for t in sorted(info["tipo"].unique()):
-        p = met[(met.metodo == "partidos_dic") & (met.tipo == t)].iloc[0]
+        p = met[(met.metodo == "partidos_dic") & (met.verdade == "toda") & (met.tipo == t)].iloc[0]
         c = met[(met.metodo == "cand_uniao") & (met.nivel == "principal") & (met.tipo == t)].iloc[0]
         md.append(f"| {t} | {f(p.precisao)} / {f(p.revocacao)} / {f(p.f1)} | {f(c.precisao)} / {f(c.revocacao)} / {f(c.f1)} |")
+    md += ["", "Por anotador, nas notícias individuais (partidos com a verdade toda; candidatos ao nível principal):", "",
+           "| anotador | notícias | linhas vazias | tarefa | método | n verdade | n previsão | precisão | revocação | F1 |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    md += [f"| {r.anotador} | {r.n_noticias} | {r.linhas_vazias} | {r.tarefa} | {r.metodo} | {r.n_verdade} | {r.n_previsao} | "
+           f"{f(r.precisao)} | {f(r.revocacao)} | {f(r.f1)} |" for r in por_anot.itertuples()]
     md += ["", "Concordância entre anotadores nas notícias comuns (F1 entre as listas; candidatos ao nível principal):", "",
            "| tarefa | par | notícias | F1 micro | F1 médio por notícia | ambos vazios |", "|---|---|---|---|---|---|"]
     md += [f"| {r.tarefa} | {r.par} | {r.n_noticias} | {f(r.f1_micro)} | {f(r.f1_media_por_noticia)} | {r.ambos_vazios} |"
            for r in conc.itertuples()]
     (saida / "resultado.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
-    return met, conc
+    return met, conc, por_anot
 
 
 # --- modo sintético --------------------------------------------------------------------------------------------------
@@ -283,6 +311,7 @@ def testes_regras():
     assert corresponde("ANTÓNIO COSTA", "António Costa", [], "exato")
     assert not corresponde("Costa", "António Costa", [], "exato")
     assert partido("Bloco de Esquerda") == "BE" and partido("CDS") == "CDS-PP" and partido("PPD/PSD") == "PSD"
+    assert filtrar(["PS", "JPP", "Bloco"], "cobertos") == ["PS", "Bloco"] and filtrar(["NC"], "cobertos") == []
     assert partido("CH") == "Chega" and partido("Aliança") == "Aliança" and partido("CDU") == "CDU" and partido("JPP") == "jpp"
     assert emparelhar_cand(["António Costa", "Rui Rio"], ["Costa", "Rio", "Marcelo"], "principal") == (2, 2, 3)
     assert emparelhar_cand(["António Costa"], ["António Costa", "Costa"], "principal") == (1, 1, 2)
@@ -318,6 +347,7 @@ def sintetico(args):
     rng = np.random.default_rng(SEMENTE)
     falsos = ["s1", "s2", "s3"]
     d["subgrupo"] = ["comum" if i < 10 else "individual" for i in range(len(d))]
+    d["anotador"] = ["todos" if i < 10 else falsos[i % 3] for i in range(len(d))]
     verdade, comuns = {}, {}
     for k, i in enumerate(d["id"]):
         if k < 10:
@@ -326,10 +356,12 @@ def sintetico(args):
             verdade[i] = {tarefa: verdade_maioria(tarefa, [anots[a][tarefa] for a in falsos]) for tarefa in METODOS}
         else:
             verdade[i] = perturbar(prev[i], rng)
-    met, _ = avaliar(d[["id", "tipo", "subgrupo"]], verdade, prev, comuns, args.saida or args.pasta / "teste_sintetico",
+    met, _, _ = avaliar(d[["id", "tipo", "subgrupo", "anotador"]], verdade, prev, comuns, args.saida or args.pasta / "teste_sintetico",
                      "TESTE SINTÉTICO (verdade fabricada a partir do extrator; não é um resultado)")
     # verificações de coerência do teste: a verdade foi fabricada a partir de partidos_dic e cand_uniao
-    pd_ = met[(met.metodo == "partidos_dic") & (met.tipo == "todos")].iloc[0]
+    pd_ = met[(met.metodo == "partidos_dic") & (met.verdade == "toda") & (met.tipo == "todos")].iloc[0]
+    pc_ = met[(met.metodo == "partidos_dic") & (met.verdade == "cobertos") & (met.tipo == "todos")].iloc[0]
+    assert pc_.revocacao >= pd_.revocacao and abs(pc_.precisao - pd_.precisao) < 1e-9, "medida 'cobertos' incoerente"
     assert pd_.precisao > 0.6 and pd_.revocacao > 0.6, "partidos_dic devia acertar muito numa verdade feita a partir dele"
     cu = met[(met.metodo == "cand_uniao") & (met.tipo == "todos")].set_index("nivel")
     assert cu.loc["exato", "vp"] <= cu.loc["principal", "vp"] <= cu.loc["permissivo", "vp"], "níveis não são cumulativos"
@@ -367,7 +399,7 @@ def real(args):
     prev = correr_extrator({i: textos[i] for i in info["id"]})
     saida = args.saida or args.pasta / "avaliacao"
     rotulo = (f"PRELIMINAR (faltam: {', '.join(faltam)})" if faltam else "completa") + (" — extrator v2, posterior aos dados" if sha != SHA_V1 else " — extrator v1 congelado")
-    avaliar(info[["id", "tipo", "subgrupo"]], verdade, prev, comuns, saida, rotulo)
+    avaliar(info[["id", "tipo", "subgrupo", "anotador"]], verdade, prev, comuns, saida, rotulo)
     pd.DataFrame([{"id": i, **{k: "; ".join(v) for k, v in prev[i].items()}} for i in info["id"]]).to_csv(saida / "previsoes.csv", index=False)
     pd.DataFrame([{"id": i, **{k: "; ".join(v) for k, v in verdade[i].items()}} for i in info["id"]]).to_csv(saida / "verdade.csv", index=False)
 

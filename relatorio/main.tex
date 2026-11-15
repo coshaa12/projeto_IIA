@@ -98,10 +98,14 @@ grande parte por palavras-chave. Isso favorece as características lexicais, e
 Joachims~\cite{joachims1998text} defendeu para o texto, por lidar bem com
 muitas características relevantes, supera as \emph{embeddings} no
 nosso classificador. Joachims indica, no resumo, que as SVM dispensam a
-afinação manual de parâmetros; no nosso caso o F1-macro do SVM variou 5,8 pontos
-com o parâmetro $C$ (0,897 a 0,955 nos valores testados), pelo que
-a afinação contou (o melhor valor é o maior testado, o que se declara como
-limitação).
+afinação manual de parâmetros; no nosso caso o F1-macro do SVM subiu 5,8 pontos
+com o parâmetro $C$, de 0,897 ($C=0{,}03$) a 0,955 ($C=3$) na validação cruzada do
+desenvolvimento, e a partir daí fica num patamar (0,956 com $C=10$, 30 e 100, e com
+$C\ge30$ o \emph{solver} não converge), pelo que a afinação contou. Escolheu-se
+$C=3$, o menor valor a menos de um erro-padrão do melhor
+(Secção~\ref{sec:res-classificacao}).
+% Fontes: data/classificacao/cv_resultados.csv (C=0,03: 0,8973; C=3,0: 0,9550) e data/classificacao_grelha/selecao.md, família TF-IDF 2-gramas, texto normal, SVM linear
+% (C=10: 0,9560; C=30: 0,9561; C=100: 0,9558; C=30 e 100 com n_iter 1000/1000 em cv_extensao.csv, coluna convergiu_todas); 5,8 pontos = 0,9550 - 0,8973; D046.
 
 \paragraph{Representações densas.}
 O Sentence-BERT~\cite{reimers2019sbert} adapta o BERT com redes siamesas para
@@ -273,6 +277,7 @@ por eleições fora do âmbito não foram amostradas, pelo que a revocação con
 % Wilson 0/29 e 0/28: limite superior 0,117 e 0,121. Exclusões não amostradas: src/avaliar_filtro.py, função extrapolar.
 
 \subsection{Rótulos}
+\label{sec:rotulos}
 O enunciado do cenário sugere a secção do jornal como rótulo. No entanto,
 com o âmbito definido, a secção deixa de distinguir as notícias e nem sequer é
 comparável entre jornais. No corpus final, a secção indicada no endereço é
@@ -539,6 +544,40 @@ entre elas (semente 42), pelo que o menor valor de $p$ que o teste pode dar é
 cerca de 0,002. O teste de permutação foi feito só com o primeiro critério.
 % Fonte: src/picos.py, linhas 25-26 (semente, 5000) e 65 (rng.integers(10, len(s) - 10): 503 valores); 523 semanas: linhas 31-32 (2015-01-01 a 2024-12-31, semanal).
 
+\subsection{Extração de partidos e candidatos}
+\label{sec:met-extracao}
+Para cada notícia extraímos a lista de partidos e a de candidatos mencionados
+(presença, não número de menções). Nos partidos, comparámos um dicionário de 18
+partidos (siglas sensíveis a maiúsculas e designações por extenso) com as
+organizações que o spaCy reconhece (\texttt{pt\_core\_news\_sm}), normalizadas
+para as siglas do dicionário. Nos candidatos, comparámos as pessoas que o spaCy
+reconhece em frases com palavras de candidatura (\emph{contexto}), uma lista
+escrita à mão de líderes e candidatos nacionais conhecidos (\emph{figuras}) e a
+união dos dois métodos, escolhida antes de ver resultados. As regras foram
+escritas em 30 notícias do conjunto de desenvolvimento e ficaram congeladas
+(versão~1) antes de chegarem as anotações; qualquer alteração posterior seria
+declarada como uma versão~2, e a versão~1 continuaria a ser reportada.
+
+A avaliação usa 110 notícias do desenvolvimento, distintas das 30, anotadas à
+mão pelos quatro membros do grupo: 25 notícias individuais cada e 10 comuns,
+com 22 por tipo de eleição. O extrator corre sobre o mesmo texto que os
+anotadores viram (cortado às 1\,200 palavras). Contam as entidades que o texto
+menciona por nome; são candidatos as pessoas apresentadas como candidatas ou
+possíveis candidatas a uma eleição pública portuguesa, e não dirigentes nem
+eleitos em funções que não se recandidatam. Nas 10 notícias comuns, a verdade é
+o que mais de metade dos anotadores marcou. Os partidos correspondem pela
+sigla, depois de uma tabela de sinónimos fixada de antemão. Dois nomes de
+candidatos correspondem se forem iguais ou se o mais curto estiver contido no
+mais longo, incluir o apelido e nenhum outro nome da notícia tiver o mesmo
+apelido (\emph{Marcelo} não corresponde a \emph{Marcelo Rebelo de Sousa}); o
+emparelhamento é um para um. Medimos a precisão, a revocação e o F1 sobre o
+conjunto das entidades (micro), com intervalos de Wilson e, porque as entidades
+de uma notícia não são independentes, também por \emph{bootstrap} de notícias
+(2\,000 réplicas, semente 42). Todo o protocolo foi fixado antes de calcular
+qualquer resultado.
+% Fontes: D032, D039, D044 e D045 (docs/decisoes.md); src/extrair.py (v1 congelada, sha256 2d70764c...); src/avaliar_extracao.py;
+% 110 = 4x25 + 10 comuns, 22 por tipo: data/extracao/anotacao_t8_chave.csv cruzado com data/extracao/avaliacao/verdade.csv; texto cortado: src/anotacao_t8.py e MAX_PALAVRAS em src/avaliar_extracao.py.
+
 \section{Configuração Experimental}
 % Divisão dev/teste, validação cruzada, baseline, métricas, hiperparâmetros.
 
@@ -610,6 +649,170 @@ corrigida.
 \section{Resultados}
 % Supervisionada vs baseline, ablation, não supervisionada, extração de
 % informação; tabelas e gráficos com incerteza.
+
+\subsection{Classificação do tipo de eleição}
+\label{sec:res-classificacao}
+Avaliaram-se sete modelos, fixados e registados antes de abrir o conjunto de
+teste, que se abriu uma única vez. Os que têm parâmetros a aprender treinaram
+no conjunto de desenvolvimento completo (15\,005 notícias) e todos veem só o
+corpo do texto: a classe maioritária; uma regra de palavras-chave, que aplica ao corpo as
+expressões com que o filtro atribuiu o rótulo; o SVM linear sobre TF-IDF de
+unigramas e bigramas ($C=3$), que é o modelo principal; o mesmo SVM com a
+máscara da Secção~\ref{sec:fuga}; a regressão logística (LR) sobre TF-IDF; e o
+SVM linear sobre \emph{embeddings} de frases ($C=10$). Para a LR fixaram-se duas
+versões antes de abrir o teste: a que a regra de seleção indica (unigramas,
+$C=300$), que fica na tabela principal, e uma com bigramas ($C=100$), que usa as
+mesmas características do SVM principal e permite comparar só o classificador.
+
+Os hiperparâmetros escolheram-se por validação cruzada no desenvolvimento
+(cinco dobras, formadas por grupos de quase-duplicados): o valor mais simples,
+isto é, o menor $C$, cujo F1-macro médio fica a menos de um erro-padrão do
+melhor, depois de estender a grelha até o melhor deixar de estar no seu limite.
+\pend{referência da regra do erro-padrão por confirmar} Entre unigramas e
+bigramas ficou a opção mais simples, salvo se a outra ganhasse mais de um
+erro-padrão: bigramas no SVM, unigramas na LR (a diferença na LR, 0,0018, é
+inferior ao erro-padrão, 0,0019). Esta escolha tem limites. Com $C\ge30$ o SVM
+não converge, e o máximo puro (SVM com bigramas, $C=30$) escolheria um modelo
+nessa zona; a escolha de $C$ muda com a regra de seleção ($C=3$, 10 ou 30)
+enquanto o F1-macro mal muda (0,9550 a 0,9561). E a LR de unigramas ficou sem
+patamar: o melhor valor testado é o máximo ($C=1\,000$), com o mesmo F1-macro
+médio que $C=300$ (0,9473).
+% Fontes: escolha, patamares e convergência: data/classificacao_grelha/selecao.md (famílias SVM e LR) e sensibilidade.csv (escolhas com 1 EP, 0,001, 0,002 e máximo puro);
+% regra entre famílias (ganho 0,001773 contra EP 0,001942 na LR; 0,0064 contra 0,0020 no SVM): data/classificacao_grelha/regra8.md; D046 e D047 (docs/decisoes.md).
+% 0,9550 a 0,9561: cv_extensao.csv e data/classificacao/cv_resultados.csv, linha TF-IDF 2-gramas, normal, SVM linear, C=3 a C=30. LR de unigramas: cv_extensao.csv, C=300 e C=1000 (0,9473).
+% A regra do erro-padrão tem referência (Hastie et al., 2009, sec. 7.10) NÃO CONFIRMADA: não se cita.
+
+O conjunto de teste (3\,752 notícias: 1\,151 autárquicas, 606 europeias, 1\,153 legislativas, 686 presidenciais, 156 regionais) é uma amostra
+aleatória de 20\% do corpus, estratificada por tipo e ano e com os grupos de
+quase-duplicados inteiros, da mesma distribuição que o desenvolvimento. Mede,
+por isso, o desempenho em notícias do mesmo período e dos mesmos jornais, e não
+numa eleição futura nem em jornais novos.
+% Fontes: data/teste_a/contagens_classe.csv; src/split.py, linha 11 e linhas 120-129 (20\% de teste, estratificado por tipo×ano, grupos inteiros, semente 42).
+
+O modelo principal obtém no teste um F1-macro de 0,9585 (IC95 0,9499 a 0,9664) e uma
+exatidão de 0,9651 (IC95 0,9592 a 0,9707), na linha da validação cruzada
+(0,9550). A Tabela~\ref{tab:res-teste} compara as duas medições. A validação
+cruzada dá a média do F1-macro por dobra, com treino em 12\,004 notícias; o
+teste dá o F1-macro agregado sobre as previsões todas juntas, com o modelo
+treinado nas 15\,005. Os sete valores ficaram dentro dos intervalos de
+expectativa que fixámos antes de abrir o teste (o valor da validação cruzada
+$\pm0{,}010$, e $\pm0{,}015$ para o modelo com máscara e as \emph{embeddings}).
+Nada se alterou depois de ver o resultado.
+% Fontes: data/teste_a/metricas.csv (colunas f1_macro, f1_macro_ic_lo/hi, exatidao, exatidao_ic_lo/hi); referências CV: data/teste_a/expectativas.csv, coluna referencia_cv
+% (média por dobra do F1-macro; data/classificacao/cv_resultados.csv, data/classificacao_d040/cv_resultados.csv e data/classificacao_grelha/cv_extensao.csv, coluna f1_macro);
+% intervalos de expectativa: D047, ponto 6; todos "sim" em expectativas.csv, coluna dentro_da_expectativa. Treino de 12 004: 5 dobras de 3 001 (src/classificar.py).
+
+\begin{table}
+\centering
+\caption{F1-macro na validação cruzada do desenvolvimento (média das cinco
+dobras) e no teste (F1-macro agregado sobre as previsões todas juntas; IC95 por
+\emph{bootstrap} de notícias, 2\,000 réplicas).}
+\label{tab:res-teste}
+\small
+\begin{tabular}{lcccc}
+\hline
+Modelo & CV & Teste & IC95 & Exatidão \\
+\hline
+Maioritária & 0,0937 & 0,0940 & 0,0906 a 0,0975 & 0,3073 \\
+Palavras-chave (filtro) & 0,9283 & 0,9280 & 0,9188 a 0,9364 & 0,9216 \\
+\textbf{SVM, bigramas (principal)} & 0,9550 & 0,9585 & 0,9499 a 0,9664 & 0,9651 \\
+SVM, bigramas, com máscara & 0,8798 & 0,8841 & 0,8710 a 0,8965 & 0,8913 \\
+LR, unigramas, $C=300$ (LR da regra) & 0,9473 & 0,9554 & 0,9470 a 0,9639 & 0,9619 \\
+LR, bigramas, $C=100$ & 0,9491 & 0,9528 & 0,9435 a 0,9609 & 0,9606 \\
+SVM, \emph{embeddings} & 0,8035 & 0,7972 & 0,7812 a 0,8128 & 0,8097 \\
+\hline
+\end{tabular}
+\end{table}
+% Fontes: data/teste_a/metricas.csv (f1_macro, f1_macro_ic_lo, f1_macro_ic_hi, exatidao) e data/teste_a/expectativas.csv (referencia_cv); IC por grupo de quase-duplicados nas colunas f1_macro_icgrupo_lo/hi.
+
+A regra de palavras-chave obtém 0,9280. O SVM principal fica
+0,0305 acima (IC95 0,0199 a 0,0408; $p$ de Holm $1{,}1\times10^{-18}$), mas esta comparação tem uma
+ressalva: o rótulo vem do filtro de palavras-chave
+(Secção~\ref{sec:rotulos}), e a regra reaplica ao corpo essas mesmas expressões
+(o filtro conta também o título, com peso 3, que nenhum modelo vê). O ganho de
+cerca de 3 pontos é, por isso, sobre uma regra que reproduz o procedimento de
+rotulagem e não sobre um rótulo independente, e a concordância de um modelo com
+o filtro não prova que o tipo atribuído esteja certo (a validação manual do
+rótulo está na Secção~\ref{sec:rotulos}).
+% Fontes: data/teste_a/comparacoes.csv, linha K1 (delta_f1_macro, delta_ic_lo/hi, p_holm); metricas.csv, linha M1. Peso 3 do título: src/filtro.py (PESO_TITULO; D043).
+
+Entre os classificadores (Tabela~\ref{tab:res-comparacoes}), a diferença de
+F1-macro entre o SVM principal e a LR da regra é de 0,0031 (IC95 $-$0,0020 a 0,0081; $p$
+de Holm 0,18): não há diferença demonstrada. Com a LR de bigramas é de
+0,0057 (IC95 0,0008 a 0,0108; $p$ de Holm 0,027): o valor de $p$ ajustado fica
+abaixo de 0,05, mas a diferença é de cerca de meio ponto de F1-macro e o
+intervalo aproxima-se do zero. Em ambos os casos a diferença é inferior a um ponto, e as
+duas LR foram fixadas antes de abrir o teste: não se escolhe a que sai melhor
+nem se compara uma com a outra, porque essa comparação não foi
+pré-especificada. Com a máscara, o F1-macro desce 0,0744, o que mede a
+dependência do modelo em relação às palavras que definem o rótulo
+(Secção~\ref{sec:fuga}); com \emph{embeddings}, desce 0,1613.
+% Fontes: data/teste_a/comparacoes.csv, linhas K2, K2b, K3 e K4 (delta_f1_macro, delta_ic_lo/hi, p_holm; Holm sobre as 5 comparações pré-especificadas, D047).
+
+\begin{table}
+\centering
+\caption{Comparações emparelhadas com o SVM principal no teste. Pares
+discordantes: notícias em que só o SVM acerta / só o outro modelo acerta (teste
+de McNemar exato). $p$ de Holm~\cite{holm1979simple} sobre as cinco comparações;
+$\Delta$ é a diferença de F1-macro (SVM menos o outro modelo), com IC95 por
+\emph{bootstrap} de notícias.}
+\label{tab:res-comparacoes}
+\small
+\begin{tabular}{lcccc}
+\hline
+Outro modelo & Pares & $p$ de Holm & $\Delta$F1-macro & IC95 \\
+\hline
+Palavras-chave (filtro) & 252 / 89 & $1{,}1\times10^{-18}$ & 0,0305 & [0,0199; 0,0408] \\
+LR da regra (unigramas, $C=300$) & 40 / 28 & 0,18 & 0,0031 & [$-$0,0020; 0,0081] \\
+LR com bigramas ($C=100$) & 30 / 13 & 0,027 & 0,0057 & [0,0008; 0,0108] \\
+\emph{Embeddings} + SVM & 614 / 31 & $5{,}3\times10^{-141}$ & 0,1613 & [0,1467; 0,1761] \\
+SVM com máscara & 291 / 14 & $6{,}6\times10^{-68}$ & 0,0744 & [0,0637; 0,0853] \\
+\hline
+\end{tabular}
+\end{table}
+% Fontes: data/teste_a/comparacoes.csv (a_certo_b_errado, a_errado_b_certo, p_holm, delta_f1_macro, delta_ic_lo/hi); K1 a K4 e K2b.
+
+O F1 por classe do SVM principal vai de 0,9299 (regionais) a 0,9777
+(autárquicas) (Tabela~\ref{tab:res-classes}). As regionais são só
+156 notícias (4,2\% do teste) e o IC95 do seu F1 é largo (0,8973 a 0,9583), pelo que não se
+tiram conclusões finas sobre esta classe. Com máscara, o F1 das regionais é de
+0,8442 (IC95 0,7985 a 0,8848). No subconjunto das 291 notícias (7,8\% do teste)
+cujo corpo não contém nenhuma expressão de tipo, e em que o rótulo vem só do
+título, que o modelo não vê, o SVM principal acerta 0,9107 (IC de
+Wilson~\cite{wilson1927probable} 0,8723 a 0,9383), contra 0,9697 (0,9634 a 0,9749) nas restantes
+3\,461; com máscara, 0,9003 (0,8605 a 0,9297) e 0,8905 (0,8797 a 0,9005). Usa-se a
+exatidão e não o F1-macro, como na validação cruzada, porque o subconjunto tem
+poucas notícias de algumas classes.
+% Fontes: data/teste_a/metricas_por_classe.csv (M2 e M3; f1, f1_ic_lo/hi, n_verdadeiro); data/teste_a/subconjunto_dificil.csv (n, exatidao, wilson_lo/hi); data/teste_a/contagens_classe.csv.
+% Subconjunto: padrões TIPOS de src/filtro.py aplicados ao corpo (tem_tipo, src/subconjunto_dificil.py; D043); no desenvolvimento só tem 7 regionais em 1 181 (data/subconjunto_dificil/resultado.md).
+
+\begin{table}
+\centering
+\caption{F1 por classe no teste, SVM principal e SVM com máscara (IC95 por
+\emph{bootstrap} de notícias).}
+\label{tab:res-classes}
+\small
+\begin{tabular}{lrcc}
+\hline
+Classe & Notícias & SVM principal & SVM com máscara \\
+\hline
+Autárquicas & 1\,151 & 0,9777 [0,9716; 0,9837] & 0,9218 [0,9105; 0,9333] \\
+Europeias & 606 & 0,9615 [0,9496; 0,9718] & 0,8910 [0,8715; 0,9086] \\
+Legislativas & 1\,153 & 0,9604 [0,9522; 0,9679] & 0,8646 [0,8496; 0,8785] \\
+Presidenciais & 686 & 0,9631 [0,9526; 0,9731] & 0,8993 [0,8821; 0,9156] \\
+Regionais & 156 & 0,9299 [0,8973; 0,9583] & 0,8442 [0,7985; 0,8848] \\
+\hline
+\end{tabular}
+\end{table}
+% Fonte: data/teste_a/metricas_por_classe.csv (modelos M2 e M3; colunas n_verdadeiro, f1, f1_ic_lo, f1_ic_hi). Precisão, revocação e as matrizes de confusão: data/teste_a/resultado.md.
+
+Estes números medem a concordância com um rótulo atribuído por um filtro de
+palavras-chave, não a exatidão contra uma verdade independente. Os intervalos
+por \emph{bootstrap} de notícias e o teste de McNemar tratam as notícias como
+independentes; o \emph{bootstrap} por grupos de quase-duplicados, que se
+calculou também, dá intervalos de largura semelhante (por exemplo, 0,9480 a 0,9672 para o
+F1-macro do SVM principal).
+% Fonte: data/teste_a/metricas.csv (f1_macro_icgrupo_lo/hi, linha M2); intervalos por notícia na coluna f1_macro_ic_lo/hi. Comparação de larguras: 0,0165 por notícia contra 0,0192 por grupo.
 
 \subsection{Grupos temáticos}
 \label{sec:res-grupos}
@@ -741,6 +944,117 @@ A série mede o que passou no filtro e foi preservado pelo Arquivo.pt, não a
 cobertura total; a menor atividade em 2023--2024 pode ter, em parte, essa
 origem.
 
+\subsection{Extração de partidos e candidatos}
+\label{sec:res-extracao}
+\pend{revisão final: confirmar se ficam neste artigo a frase sobre António Costa (papel das pessoas) e a versão~2 do extrator com a sua tabela; decisão do Gonçalo, ainda por tomar}
+% REVER (Gonçalo, 2026-11-15): mantidos por agora; decidir na revisão final. Depois de decidir, apagar este marcador.
+
+Avaliámos a versão~1 do extrator em 110 notícias anotadas à mão (o enunciado
+exige pelo menos 100). A Tabela~\ref{tab:extracao} mostra os resultados.
+
+\begin{table}
+\centering
+\caption{Extração de partidos e candidatos, versão~1 (110 notícias). Precisão
+(P), revocação (R) e F1 sobre o conjunto das entidades; entre parênteses,
+intervalo de Wilson a 95\%. Candidatos com a correspondência principal.}
+\label{tab:extracao}
+\small
+\begin{tabular}{llccc}
+\hline
+ & Método & P & R & F1 \\
+\hline
+Partidos & Dicionário & 0,950 (0,921--0,968) & 0,890 (0,853--0,918) & 0,919 \\
+ & spaCy & 0,950 (0,916--0,971) & 0,682 (0,633--0,728) & 0,794 \\
+Candidatos & Contexto & 0,549 (0,464--0,631) & 0,445 (0,371--0,522) & 0,492 \\
+ & Figuras & 0,472 (0,396--0,549) & 0,463 (0,389--0,540) & 0,468 \\
+ & União & 0,480 (0,420--0,542) & 0,744 (0,672--0,805) & 0,584 \\
+\hline
+\end{tabular}
+\end{table}
+% Fonte: data/extracao/avaliacao/resultado.md e metricas.csv (verdade "toda"; candidatos nível principal; extrator v1, sha256 2d70764c...).
+
+Nos partidos, o dicionário tem a mesma precisão do spaCy e uma revocação mais
+alta. O spaCy só reconhece partidos que o dicionário já conhece, por construção,
+pelo que não lhe pode acrescentar nenhum. A revocação do dicionário, de 0,890,
+sobe para 0,982 (IC 95\%: 0,961 a 0,992) se só contarmos os 18 partidos que ele
+conhece: 34 das 40 omissões são partidos que o dicionário não tem.
+% Fonte: resultado.md, linhas partidos_dic "toda" (VP 322, n verdade 362) e "cobertos" (VP 322, n verdade 328, revocação 0,982): 362-322 = 40; 362-328 = 34.
+
+Nos candidatos, a precisão fica entre 0,47 e 0,55 nos três métodos e o melhor
+F1 é o da união (0,584), sobretudo por ter a revocação mais alta (0,744). Os
+intervalos são largos: por \emph{bootstrap} de notícias, a precisão da união vai
+de 0,382 a 0,571 e a revocação de 0,652 a 0,845. A regra de correspondência de
+nomes pesa pouco: entre a correspondência exata e a mais permissiva, os acertos
+da união passam de 120 para 123, em 164 candidatos. Por tipo de eleição, com 22
+notícias cada, o F1 da união vai de 0,270 nas regionais a 0,701 nas
+presidenciais. Parte da precisão baixa parece vir do papel das pessoas e não do
+reconhecimento do nome: na leitura das primeiras 85 notícias, em 14 das 17 em
+que o extrator devolve \emph{António Costa}, ele aparece como primeiro-ministro
+ou líder do PS e não como candidato, e a lista de figuras não distingue papéis.
+É uma inferência a partir de cerca de 200 caracteres à volta do nome, que não
+repetimos nas restantes 25 notícias.
+% Fontes: resultado.md (cand_uniao: precisão 0,480, revocação 0,744, bootstrap 0,382-0,571 e 0,652-0,845; VP 120/122/123 em 164; por tipo regionais 0,270 e presidenciais 0,701).
+% Costa: docs/resposta_2026-11-15_t8.md, secção 4 (14 de 17 na avaliação de 85 notícias; leitura manual de excerto); não verificado nas 25 notícias acrescentadas.
+
+As medidas dependem de quem anotou. Nas notícias individuais, a precisão do
+dicionário nos partidos é de 0,812 com as anotações de um anotador e de 0,967 a
+0,988 com as dos outros três, e a revocação varia de 0,789 a 0,946; a precisão
+da união nos candidatos vai de 0,32 a 0,72. Nas 10 notícias comuns, o F1 entre
+as listas de partidos é de 0,983 a 1,000 em três dos seis pares e de 0,776 a
+0,792 nos três pares que incluem esse anotador; nos candidatos, de 1,000 e de
+0,923. A precisão mais baixa com as anotações desse anotador pode refletir uma
+anotação menos exaustiva (o extrator acharia partidos que ele não anotou), mas
+não o verificámos: é uma inferência, não um facto provado. Os resultados são,
+por isso, uma medida do extrator \emph{contra estes anotadores} e não contra
+uma verdade única.
+% Fontes: data/extracao/avaliacao/por_anotador.csv (partidos_dic: precisão 0,812 / 0,986 / 0,988 / 0,967; revocação 0,789 / 0,934 / 0,881 / 0,946; cand_uniao: precisão 0,316 / 0,435 / 0,443 / 0,720) e concordancia.csv (10 comuns, 6 pares).
+
+Depois de ver estes resultados escrevemos uma versão~2 com duas alterações:
+acrescentámos ao dicionário dez partidos da lista de partidos do Tribunal
+Constitucional que lhe faltavam (e o reconhecimento de \emph{Aliança} sozinho),
+e a lista de figuras passou a contar só quando a frase tem uma palavra de
+candidatura. Medimo-la uma só vez, nas mesmas 110 notícias: o resultado é,
+por isso, \textbf{otimista} (as alterações vieram da análise dos erros nestas
+notícias) e não substitui o da versão~1 (Tabela~\ref{tab:extracao-v2}).
+
+\begin{table}
+\centering
+\caption{Versão~1 e versão~2 do extrator nas mesmas 110 notícias (a versão~2
+foi escrita depois de ver os erros da versão~1: otimista). P, R e F1 como na
+Tabela~\ref{tab:extracao}.}
+\label{tab:extracao-v2}
+\small
+\begin{tabular}{llcccccc}
+\hline
+ & & \multicolumn{3}{c}{Versão 1} & \multicolumn{3}{c}{Versão 2} \\
+ & Método & P & R & F1 & P & R & F1 \\
+\hline
+Partidos & Dicionário & 0,950 & 0,890 & 0,919 & 0,945 & 0,945 & 0,945 \\
+ & spaCy & 0,950 & 0,682 & 0,794 & 0,952 & 0,713 & 0,815 \\
+Candidatos & Contexto & 0,549 & 0,445 & 0,492 & 0,549 & 0,445 & 0,492 \\
+ & Figuras & 0,472 & 0,463 & 0,468 & 0,651 & 0,171 & 0,270 \\
+ & União & 0,480 & 0,744 & 0,584 & 0,544 & 0,451 & 0,493 \\
+\hline
+\end{tabular}
+\end{table}
+% Fonte: data/extracao/avaliacao_v2/comparacao_v1_v2.csv (extrator v2: src/extrair_v2.py, sha256 5bdfa534...; D048).
+
+A primeira alteração melhora os partidos: a revocação do dicionário sobe de
+0,890 para 0,945 e o F1 de 0,919 para 0,945, com a precisão praticamente igual.
+A segunda piora os candidatos: a união passa de F1 0,584 para 0,493, porque a
+revocação cai de 0,744 para 0,451, embora a precisão suba de 0,480 para 0,544.
+Pelo F1, a regra tirou mais acertos do que falsos positivos; supomos que muitos
+candidatos corretos aparecem em frases sem palavra de candidatura, mas não o
+verificámos caso a caso. Por isso a versão~1 continua a ser o resultado
+principal dos candidatos, e a regra fica registada como uma ideia que não
+funcionou.
+
+Limites: 110 notícias, uma só anotação em 100 delas; contamos presença e não
+menções; os partidos fora da lista do Tribunal Constitucional (por exemplo
+partidos antigos ou movimentos independentes) continuam a contar como
+omissões.
+% Fontes: D045 e D048 (docs/decisoes.md): a v2 não entra em testes de significância.
+
 \section{Discussão}
 % Análise de falhas por categorias, resposta à pergunta com pelo menos
 % três conclusões acionáveis, custo computacional.
@@ -792,13 +1106,18 @@ vezes mais. O modelo tem 118 milhões de parâmetros (cerca de 0,47~GB em
 para uma análise por lotes, mas não para uma aplicação interativa.
 
 \emph{O que custou a procura da configuração.} O custo maior não foi o modelo
-final, mas a exploração. A grelha da classificação (70 configurações, cinco
-dobras) soma cerca de 82 minutos de treino, e a do agrupamento (40
+final, mas a exploração. A grelha inicial da classificação (70 configurações,
+cinco dobras) soma cerca de 82 minutos de treino; a sua extensão, para confirmar
+que o melhor valor de $C$ não estava no limite da grelha (45 configurações novas
+e 11 de controlo), soma cerca de 66 minutos de treino e demorou 12 minutos de
+relógio, com seis processos em paralelo; e a do agrupamento (40
 configurações de k-médias e 16 de NMF) cerca de 11 minutos. Estes tempos vêm
 das execuções da validação cruzada, que correram com outros processos em
 paralelo, pelo que são majorantes (o treino do SVM demorou 5,2 s por dobra na
 validação cruzada e 3,1 s medido em isolamento, apesar de nesta usar mais
 dados).
+% Fontes: 82 minutos: docs/diario.md, linha 304; extensão: data/classificacao_grelha/cv_extensao.csv (56 configurações; soma da coluna treino_s x 5 dobras = 66,1 min);
+% tempo de relógio: data/classificacao_grelha/corrida.log (11,1 min) e corrida_passo2.log (1,2 min), 6 processos (D046).
 
 \emph{Recolha.} Foi a etapa mais demorada: 1\,203 pedidos de pesquisa à API do
 Arquivo.pt e o descarregamento de 42\,860 páginas. O registo da pesquisa marca
