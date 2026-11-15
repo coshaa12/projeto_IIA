@@ -215,18 +215,23 @@ O corpus inclui apenas notícias cujo assunto principal seja uma das cinco
 eleições públicas do sistema político português: autárquicas, legislativas,
 presidenciais, europeias e regionais (Açores e Madeira). No período em análise
 realizaram-se 17 destes atos eleitorais. Excluem-se as notícias sobre eleições
-noutros países, que representavam entre 17\% e 35\% dos resultados de cada
-jornal na fase exploratória, bem como eleições internas de partidos e
-eleições de clubes, ordens profissionais e outras organizações.
+noutros países, bem como eleições internas de partidos e eleições de clubes,
+ordens profissionais e outras organizações. As eleições estrangeiras pesam
+muito nos resultados da pesquisa: nos cinco jornais cujos endereços indicam a
+secção, entre 19\% e 27\% das notícias candidatas estavam em secções
+internacionais (38\,200 no total) e foram excluídas antes da descarga.
+% Fonte: data/recolha/pesquisa.log, linhas 69-74 (internacional / noticias: JN 5921/31782 = 18,6%; RTP 7629/27917 = 27,3%; Observador sem secção no URL).
 
 \subsection{Pré-filtro e verificação da revocação}
 \label{sec:prefiltro}
-A pesquisa exploratória, limitada à primeira página de resultados de cada
-consulta, devolveu cerca de 59\,000 notícias distintas. Com a paginação
-completa, estima-se que o número de candidatos ultrapasse as 100\,000, o que,
-dado o limite de pedidos da API, corresponderia a cerca de oito horas de
-descarga. Para reduzir este custo, aplica-se um pré-filtro ao título e ao URL
-de cada notícia antes de descarregar o respetivo HTML.
+A pesquisa devolveu 229\,655 notícias candidatas distintas
+(Tabela~\ref{tab:etapas}). Excluídas, pelo endereço, as secções internacionais
+e de desporto, as páginas sem texto e as datas fora do período, ficaram
+170\,120. Descarregar o HTML de todas, ao ritmo que o serviço permitiu (cerca de
+140 páginas por minuto), levaria cerca de 20 horas. Para reduzir este custo,
+aplica-se um pré-filtro ao título e ao URL de cada notícia antes de descarregar
+o respetivo HTML; passaram-no 42\,860.
+% Fonte: data/recolha/pesquisa.log, linhas 69-75. Ritmo: docs/diario.md, linha 116. 170120/140/60 = 20,3 h (conta).
 
 Este pré-filtro usa deliberadamente um vocabulário eleitoral genérico
 (\emph{eleição}, \emph{eleitor}, \emph{voto}, \emph{campanha},
@@ -238,29 +243,51 @@ candidatos e reportagens locais, e faria com que quase todos os documentos
 contivessem o próprio rótulo no título (ver Secção~\ref{sec:fuga}).
 
 Uma vez que o pré-filtro pode excluir notícias relevantes, a sua revocação é
-estimada numa amostra de cerca de 200 notícias rejeitadas, estratificada por
-jornal e anotada manualmente. A estratificação é necessária porque uma perda
-desigual entre jornais (por exemplo, devido a estilos de titulação diferentes)
-poderia produzir diferenças de cobertura artificiais, comprometendo a segunda
-componente da pergunta de investigação. A revocação estimada foi de
-\pend{X\% (IC 95\%: \ldots)}, \pend{com/sem} diferenças assinaláveis entre
+estimada numa amostra de 198 notícias rejeitadas (33 por jornal), das quais
+as 182 com texto foram anotadas manualmente. A estratificação é necessária
+porque uma perda desigual entre jornais (por exemplo, devido a estilos de
+titulação diferentes) poderia produzir diferenças de cobertura artificiais,
+comprometendo a segunda componente da pergunta de investigação. O filtro do
+âmbito, aplicado depois da descarga, tem a sua própria perda, medida numa
+segunda amostra de 180 notícias que ele deixou sem tipo de eleição (30 por
+jornal): 86 (47,8\%; IC 95\%: 40,6\% a 55,0\%) eram, para os anotadores, do
+âmbito. Na amostra do pré-filtro, a proporção de notícias do âmbito foi de
+\pend{X\% (IC 95\%: \ldots)}, e a revocação conjunta dos dois passos é de
+\pend{X (IC 95\%: \ldots)}, \pend{com/sem} diferenças assinaláveis entre
 jornais.
+% Fontes: 198, 33 por jornal e 182 com texto: docs/diario.md, linhas 134-135; 30 por jornal: data/avaliacao_filtro/B_por_jornal.csv;
+% 86/180, IC: data/avaliacao_filtro/avaliacao.json (B_no_ambito). Não depende da 2.a/3.a opinião: nenhuma das 180 do B lá entrou;
+% as 2 do B em discordancias.csv (ids 181 e 311) são comuns, decididas por maioria de 3 em 4 (D027).
+% Os \pend esperam a resolução das discordâncias do grupo A (segunda e terceira opinião, D029/D034).
+% Só com a primeira opinião: 19/182 = 10,4% e revocação total 0,55 (avaliacao.json: A_no_ambito, extrapolacao).
 
 \subsection{Rótulos}
 O enunciado do cenário sugere a secção do jornal como rótulo. No entanto,
-com o âmbito definido, a secção deixa de distinguir as notícias: numa
-estimativa preliminar, 76,5\% das notícias pertencem à secção de política
-(84\% excluindo as secções não temáticas do \emph{Diário de Notícias}, como
-\emph{lusa} ou \emph{edição do dia}). Adota-se, por isso, como rótulo da
+com o âmbito definido, a secção deixa de distinguir as notícias e nem sequer é
+comparável entre jornais. No corpus final, a secção indicada no endereço é
+\emph{politica} em 89,5\% das notícias do \emph{Público} e em 54,6\% das do
+\emph{Expresso}; no \emph{Jornal de Notícias}, 76,0\% estão em \emph{nacional};
+no \emph{Diário de Notícias}, a mais frequente é \emph{lusa} (35,7\%), que
+indica a origem e não o tema; e 92,3\% dos endereços do \emph{Observador} não
+têm secção. Adota-se, por isso, como rótulo da
 classificação supervisionada o \emph{tipo de eleição} (cinco classes). A
 secção continua a ser recolhida e é usada na caracterização do corpus.
+% Fonte: data/split/split.csv, colunas fonte e seccao_url, sem duplicados (21 143 notícias).
 
-Quando disponíveis, usam-se como rótulo de referência as secções dedicadas a
-cada eleição que alguns jornais criam (por exemplo,
+As secções dedicadas a cada eleição que alguns jornais criam (por exemplo,
 \texttt{eleicoes-legislativas-2015} na RTP ou \texttt{europeias-2019} no
-\emph{Expresso}), por serem atribuídas pelos próprios jornais e, portanto,
-independentes dos critérios usados na construção do corpus. O rótulo é ainda
-validado manualmente numa amostra de \pend{N} notícias.
+\emph{Expresso}) são atribuídas pelos próprios jornais e, portanto,
+independentes dos critérios usados na construção do corpus. Só existem em
+2\,111 notícias do corpus final (10\%), quase quatro quintos das quais do
+\emph{Expresso} e da RTP, e não as usamos para corrigir rótulos, para que
+continuem a servir de verificação independente: nessas notícias, o tipo
+atribuído pelo filtro coincide com o da secção em 89,8\% dos casos (93,0\% nas
+1\,894 usadas na classificação). O rótulo é ainda validado manualmente numa
+amostra de 180 notícias do conjunto de desenvolvimento (30 por jornal),
+anotadas sem acesso ao rótulo do filtro
+\pend{resultados: precisão do âmbito e do tipo, com IC}.
+% Fonte: data/split/split.csv, colunas tipo, tipo_seccao e para_classificacao, sem duplicados
+% (Expresso 907 + RTP 764 = 1671 de 2111; coincide 1895/2111; 1762/1894). Amostra: D025, docs/diario.md linha 170.
 
 \subsection{Caracterização do corpus}
 \label{sec:caracterizacao}
@@ -329,7 +356,7 @@ Total      & 21\,143 & 416 & 5\,748 & 5\,774 & 3\,421 & 3\,033 & 781 \\
 A Fig.~\ref{fig:cobertura} mostra o número de notícias por mês para cada tipo
 de eleição. A cobertura concentra-se nas semanas que antecedem cada ato
 eleitoral e diminui de forma abrupta após o dia da votação, um padrão que
-fundamenta a deteção de picos descrita na Secção~\pend{X}. Os picos de 2024
+fundamenta a deteção de picos descrita na Secção~\ref{sec:picos}. Os picos de 2024
 são, no entanto, mais baixos do que os de eleições anteriores do mesmo tipo
 (por exemplo, as europeias de 2024 face às de 2019). Com os dados disponíveis,
 não é possível distinguir se esta diferença resulta de uma menor cobertura
@@ -429,15 +456,29 @@ O corpus original não é alterado. Um estudo de ablação mostrou que esta
 limpeza não muda o F1 da classificação (variação entre $-0{,}002$ e $+0{,}002$
 em 26 configurações), pelo que a classificação mantém o texto original.
 
-\emph{Escolha do número de grupos.} A silhueta~\cite{rousseeuw1987silhouettes} é muito baixa para todos os
-valores de $k$ (0,03 a 0,09), pelo que não separa soluções. Escolhe-se $k=8$ por
-um compromisso: é o maior valor com resultado estável entre sementes (a estabilidade
-de~\cite{benhur2002stability}, mas entre inicializações e não entre subamostras) (ARI médio
-entre 5 sementes de 0,88; passa a 0,59 com $k=10$), cada grupo é legível, e
-$k=5$ e $k=3$ misturam temas (por exemplo, sondagens com resultados).
-A coerência dos tópicos da NMF não tem um pico claro com o texto limpo,
-logo não apoia nenhum valor de $k$ em particular. A escolha de $k=8$ é uma
-decisão de interpretação, e não um ótimo.
+\emph{Escolha do número de grupos.} Nenhuma medida interna escolhe $k$. A
+silhueta~\cite{rousseeuw1987silhouettes} é muito baixa para todos os valores
+(0,02 a 0,06 nas \emph{embeddings} com máscara) e a coerência dos tópicos da
+NMF não tem um pico claro com o texto limpo. Medimos a estabilidade do
+procedimento usado na partição final (10 inicializações) de duas formas: entre
+seis sementes e entre pares de subamostras de 80\% das notícias, como
+em~\cite{benhur2002stability}. O ARI médio é de 0,99 com $k=5$, 0,99 com $k=8$
+e 0,97 com $k=10$, e cai para 0,77 com $k=12$ (por subamostragem: 0,96, 0,95,
+0,92 e 0,67). Até $k=10$ a partição é estável e nenhum valor se destaca. A
+escolha de $k=8$ é, por isso, uma decisão de interpretação, feita depois de ver
+a grelha: com $k=5$, os debates juntam-se à organização do voto e as
+presidenciais à política partidária, temas que a pergunta de investigação quer
+separar. Com $k=10$, os outros grupos mantêm-se e o grupo \emph{voto e lei
+eleitoral} reparte-se por três subtemas legíveis: o calendário e a marcação de
+eleições; a participação e o voto antecipado, que recebe também parte das
+sondagens; e a CNE, os tribunais e a lei eleitoral. Ficamos com o nível mais
+grosso, que basta para separar a substância da corrida, e na
+Secção~\ref{sec:res-grupos} verifica-se que as diferenças entre jornais que
+resistem à correção para comparações múltiplas se mantêm com $k=5$ e $k=10$.
+% Leitura dos grupos de k=10: D042 (acréscimo de 2026-11-15); 39%, 36% e 23% de "voto e lei eleitoral" vão para os grupos 2, 4 e 6 de k=10.
+% Fontes: silhueta: data/agrupamento_limpo/kmeans_grelha.csv, linhas emb_mascara (0,024 a 0,058);
+% estabilidade e correspondências: data/agrupamento_limpo/estabilidade_k.csv e estabilidade_k.md (src/estabilidade_k.py, D042).
+% A grelha inicial (n_init=1) dava 0,88 em k=8 e 0,59 em k=10: era ruído de uma inicialização (D042).
 
 Para comparar jornais e anos, calcula-se a fração de notícias de cada jornal
 (e de cada ano) em cada grupo, com intervalo de confiança a 95\% de Wilson~\cite{wilson1927probable}.
@@ -462,17 +503,46 @@ foi otimizado: apresentam-se também 3, 4 e 5.
 
 Um pico diz-se \emph{explicado} se a semana tocar a janela de 21 dias antes a 7
 dias depois de uma eleição: a janela inclui a pré-campanha e a campanha
-oficial, e uma semana de rescaldo (resultados e reações). Como as janelas
+oficial, e uma semana de rescaldo (resultados e reações). Usa-se também um
+critério mais exigente: o pico só conta como explicado se o tipo de eleição mais
+frequente nas notícias dessa semana, segundo o rótulo do filtro, for o da
+eleição cuja janela a semana toca; e uma eleição só tem pico se algum pico
+explicado deste modo tocar a sua janela. O primeiro critério mede se a atenção
+aumenta perto das eleições; o segundo, se é a própria eleição que a faz
+aumentar. Como as janelas
 cobrem 15\% das semanas, uma coincidência não é prova de causa. Por isso
 compara-se com o acaso (a precisão esperada se os picos caíssem em semanas
-aleatórias) e com um teste de permutação que roda a série um número aleatório
-de semanas (5\,000 repetições; semente 42): a rotação mantém a forma da
+aleatórias) e com um teste de permutação que roda a série inteira um certo
+número de semanas: a rotação mantém a forma da
 série e desfaz apenas a relação com o calendário, o que uma troca
 aleatória das semanas não permitiria, porque destruiria a estrutura temporal
-(os picos surgem em períodos próximos uns dos outros).
+(os picos surgem em períodos próximos uns dos outros). Como a série tem 523
+semanas, só há 503 rotações distintas com um desfasamento de pelo menos 10
+semanas (as mais pequenas quase repetem a série original); sorteiam-se 5\,000
+entre elas (semente 42), pelo que o menor valor de $p$ que o teste pode dar é
+cerca de 0,002. O teste de permutação foi feito só com o primeiro critério.
+% Fonte: src/picos.py, linhas 25-26 (semente, 5000) e 65 (rng.integers(10, len(s) - 10): 503 valores); 523 semanas: linhas 31-32 (2015-01-01 a 2024-12-31, semanal).
 
 \section{Configuração Experimental}
 % Divisão dev/teste, validação cruzada, baseline, métricas, hiperparâmetros.
+
+\subsection{Divisão dos dados e validação}
+\label{sec:divisao}
+Os modelos e os hiperparâmetros escolhem-se por validação cruzada em cinco
+dobras no conjunto de desenvolvimento do esquema A (15\,005 notícias), com as
+dobras formadas por grupos de quase-duplicados, e o conjunto de teste deste
+esquema (3\,752 notícias) usa-se uma única vez, no fim, com tudo fixado: é o
+resultado principal. Os esquemas C (a eleição mais recente de cada tipo fica
+fora do treino) e D (um jornal fica fora do treino) reutilizam notícias do
+conjunto de desenvolvimento de A, onde os hiperparâmetros foram escolhidos e os
+erros analisados: cada uma das 15\,005 é de teste num dos esquemas D, e
+4\,656 são de teste no esquema C. Por isso, C e D apresentam-se como
+repartições de robustez com hiperparâmetros fixados no desenvolvimento de A, e
+não como testes independentes. O esquema C também não é temporal: o treino
+inclui notícias posteriores de outros tipos de eleição, pelo que mede a
+generalização a uma eleição nova e não a previsão do futuro.
+% Fontes: data/split/split.csv, colunas a, c e d_* (contagens de pertença, nenhum texto lido); src/classificar.py (GroupKFold, 5 dobras);
+% decisão do Gonçalo de 2026-11-14 (D041, atualização, ponto 1); esquema C não temporal: auditoria 3.11.
 
 \subsection{Prevenção da fuga de informação}
 \label{sec:fuga}
@@ -488,13 +558,38 @@ menções explícitas ao tipo de eleição (\emph{legislativas}, \emph{autárqui
 são substituídas por um marcador neutro. Os termos de contexto (por exemplo,
 \emph{autarca}, \emph{câmara municipal} ou \emph{Assembleia da República}) não
 são mascarados, por constituírem informação legítima sobre o tipo de eleição.
-\item Realiza-se um estudo de ablação com três variantes da entrada: título e
-corpo; apenas corpo; apenas corpo com máscara. A diferença de desempenho entre
-variantes quantifica a dependência do modelo em relação às palavras-chave.
-\item Para além do conjunto de teste completo, o F1-macro é também reportado
-num subconjunto difícil, formado pelas notícias cujo título não menciona o tipo
-de eleição.
+\item Realiza-se um estudo de ablação com duas variantes da entrada, ambas só
+com o corpo da notícia: sem máscara e com máscara. A diferença de desempenho
+quantifica a dependência do modelo em relação às palavras que definem o rótulo.
+% D043: a variante título + corpo da D018 não foi feita (src/classificar.py, linhas 49-51: só "normal" e "mascara").
+\item Para além do conjunto completo, o desempenho é também reportado no
+subconjunto das notícias cujo corpo não contém nenhuma das expressões que
+definem o rótulo (1\,181 notícias, 7,9\% do conjunto de desenvolvimento).
+Nessas, o rótulo vem apenas do título, que o classificador não vê, pelo que só
+o contexto pode acertar: na validação cruzada, o melhor modelo acerta o tipo
+em 89,9\% destas notícias (IC95 88,1\% a 91,5\%), contra 96,6\% nas
+restantes. O subconjunto previsto inicialmente, o das notícias cujo título não
+menciona o tipo de eleição, não serve este fim: nele o rótulo é determinado
+pelo corpo, que o classificador vê, e o desempenho é mais alto do que no
+restante (F1-macro de 0,961 contra 0,929).
+% Fonte: data/subconjunto_dificil/resultado.md (src/subconjunto_dificil.py, D043), variante normal, SVM C=3, previsões fora da dobra.
+% Usa-se a exatidão e não o F1-macro no subconjunto difícil: tem só 7 regionais (F1-macro 0,835, IC 0,715-0,899).
 \end{enumerate}
+
+A máscara cobre as expressões que o filtro usa para atribuir o rótulo, até ao
+fim da palavra, e as formas soltas \emph{legislativa(s)}, \emph{autárquica(s)},
+\emph{presidencial} e \emph{presidenciais}, \emph{europeia(s)}, \emph{regional}
+e \emph{regionais}. Uma primeira versão substituía apenas as expressões do
+filtro e deixava no texto o \emph{s} final de \emph{autárquicas} como palavra
+isolada, bem como formas como \emph{regional} ou \emph{presidencial}.
+Detetámo-lo porque, com máscara, o F1 das autárquicas quase não descia (0,963,
+contra 0,84 a 0,90 nas outras classes). Com a máscara corrigida, o F1-macro do
+melhor modelo com máscara, na validação cruzada do conjunto de
+desenvolvimento, passou de 0,897 para 0,880, e o das autárquicas de 0,963 para
+0,924; os resultados com máscara reportados neste artigo usam a versão
+corrigida.
+% Fonte: data/classificacao/cv_resultados.csv (antes) e data/classificacao_d040/cv_resultados.csv (depois),
+% linha TF-IDF 2-gramas, mascara, SVM linear, C=3.0, colunas f1_macro e f1_*; D040.
 
 \section{Resultados}
 % Supervisionada vs baseline, ablation, não supervisionada, extração de
@@ -503,9 +598,13 @@ de eleição.
 \subsection{Grupos temáticos}
 \label{sec:res-grupos}
 A Tabela~\ref{tab:grupos} descreve os oito grupos obtidos com k-médias. A NMF com
-$k=8$ encontra os mesmos temas, com outra partição: as fronteiras entre
-grupos não coincidem (ARI 0,14 entre as duas partições), e só a NMF separa as
-eleições regionais (Madeira e Açores), enquanto só o k-médias separa
+$k=8$ encontra temas próximos, com outra partição: as fronteiras entre
+grupos não coincidem (ARI 0,13 entre as duas partições). Só a NMF tem um
+tópico que junta a Madeira e os Açores com a aritmética parlamentar (deputados,
+coligações, maiorias); recebe 71\% das notícias de eleições regionais, mas
+estas são apenas 29\% do tópico. Só o k-médias separa
+% Fonte: data/agrupamento_d040/ (NMF com a máscara D040): descricao_nmf_lsa_mascara_8.md, grupo 5 (1 899 notícias);
+% por_tipo_nmf_lsa_mascara_8.csv, linha regionais, coluna 5 (0,714 de 781); ARI 0,129 entre atribuicao_kmeans_emb_mascara_8.csv (agrupamento_limpo) e atribuicao_nmf_lsa_mascara_8.csv (agrupamento_d040).
 \emph{programas e medidas} e \emph{europeias}. Com oito grupos, os temas são
 largos. Os nomes dos grupos são uma interpretação nossa a partir dos termos
 mais frequentes e dos documentos mais próximos do centro.
@@ -539,18 +638,27 @@ entre 0,8\% e 5\% em 2020--2023; as candidaturas locais pesam 30,6\% em 2017
 das legislativas de janeiro, em pandemia. É um sinal de que os grupos
 refletem acontecimentos e não ruído.
 
-Quanto aos jornais (Figura~\ref{fig:grupos-jornal}), há diferenças cujo
-intervalo de confiança da diferença para os restantes não inclui o zero. O DN
-tem mais candidaturas locais (20,4\%, contra 8,9\% a 15,9\% nos outros; diferença
-de $+8{,}6$ pontos, IC95 $+2{,}1$ a $+14{,}8$) e menos notícias de debates (3,1\%;
-$-5{,}2$ pontos, IC95 $-6{,}6$ a $-3{,}8$); o Expresso tem mais debates (12,2\%;
-$+6{,}2$ pontos, IC95 $+4{,}5$ a $+7{,}9$) e menos candidaturas locais e
-\emph{programas e medidas}; o JN tem mais \emph{voto e lei eleitoral} (19,6\%;
-$+7{,}6$ pontos, IC95 $+4{,}2$ a $+11{,}3$). Em 20 das 48 combinações de jornal e
-grupo o intervalo exclui o zero, sem correção para comparações múltiplas (com 5\%
-de erro seriam de esperar cerca de duas por acaso), pelo que só as diferenças
-maiores devem ser lidas como efeito. Muitas ficam com intervalos largos (o do DN
-em candidaturas locais tem 13 pontos de amplitude).
+Quanto aos jornais (Figura~\ref{fig:grupos-jornal}), compara-se a fração de
+cada jornal em cada grupo com a dos restantes jornais, com intervalo de
+confiança e valor de $p$ por \emph{bootstrap} em blocos de mês. Em 20 das 48
+combinações o intervalo exclui o zero, mas só 11 resistem à correção de
+Holm~\cite{holm1979simple} para as 48 comparações; a 11.ª passa por pouco
+($p=0{,}0012$, para um limiar de $0{,}0013$), e com outra semente do
+\emph{bootstrap} resistem 10. Entre estas: o JN tem mais \emph{voto e lei eleitoral} (19,6\%;
+$+7{,}6$ pontos, IC95 $+4{,}1$ a $+11{,}1$); o Expresso tem mais debates
+(12,2\%; $+6{,}2$ pontos, IC95 $+4{,}5$ a $+7{,}9$) e menos candidaturas locais
+($-6{,}1$) e \emph{programas e medidas} ($-3{,}6$); e o DN tem menos debates
+(3,1\%; $-5{,}2$ pontos, IC95 $-6{,}6$ a $-3{,}7$), menos \emph{voto e lei
+eleitoral} ($-4{,}6$) e menos sondagens ($-4{,}4$). A maior diferença em valor
+absoluto, a do DN em candidaturas locais ($+8{,}6$ pontos, IC95 $+2{,}2$ a
+$+14{,}8$), não resiste à correção. As 11 diferenças mantêm o sinal e o
+intervalo sem zero com $k=10$, e 8 mantêm-se com $k=5$; as três que se perdem
+(Expresso em debates, Observador em política partidária e Público em
+presidenciais) dependem de grupos que, com $k=5$, se fundem com outros.
+% Fontes: diferenças, IC, p e Holm: data/agrupamento_limpo/robustez_k.csv (src/estabilidade_k.py, 20 000 réplicas, semente 42);
+% frações (19,6; 12,2; 3,1): ic_fonte_kmeans_emb_mascara_8.csv. Os IC diferem até 0,2 pontos dos de src/ic_grupos.py (outra corrida do bootstrap).
+% A 11.a: Observador, política partidária, p = 0,0012 (robustez_k.csv, coluna p_k8); limiar de Holm na 11.a posição 0,05/38 = 0,0013;
+% com outra semente (20 000 réplicas) a auditoria obteve 10 (docs/auditoria_fable.md, 3.4; D042).
 
 \begin{figure}
 \centering
@@ -570,19 +678,31 @@ apenas porque o filtro deixou passar menos dos seus textos.
 \label{sec:res-picos}
 Com $z\ge 3{,}5$ a série semanal tem 18 picos (Figura~\ref{fig:picos}); 11
 (61\%) tocam a janela de uma eleição, contra 15\% esperados por acaso
-($p<0{,}001$ na permutação). Variando o limiar de 3 a 5 a precisão sobe de 62\%
+(nenhuma das 503 rotações da série atinge esta precisão, $p<0{,}002$). Variando o limiar de 3 a 5 a precisão sobe de 62\%
+% Fonte: data/picos/avaliacao_picos.csv, linha todos/3.5, p_perm = 0 em 5000 sorteios entre 503 rotações (todas sorteadas com probabilidade > 0,97).
 para 77\% e o número de picos desce de 21 para 13. Do lado inverso, 11 das 17
 eleições do período (65\%) têm um pico na sua janela. Os picos mais altos são as
 semanas das europeias de 2019 (467 notícias numa semana), das autárquicas de
 2017 (296), das presidenciais de 2016 (275) e das autárquicas de 2021 (304).
 
-As seis eleições sem pico são cinco regionais (Açores em 2015, 2016, 2020 e 2024; Madeira
-em maio de 2024) e as legislativas de 2024 ($z=3{,}2$, logo abaixo do
-limiar). Têm em comum o facto de se verem pouco na série total: as regionais
+As seis eleições sem pico são cinco regionais (Madeira em 2015 e em maio de
+2024; Açores em 2016, 2020 e 2024) e as legislativas de 2024 ($z=3{,}2$, logo
+abaixo do limiar). Têm em comum o facto de se verem pouco na série total: as regionais
+% Fonte: src/split.py, linhas 50-51 (datas); docs/decisoes.md, D012 (linhas 90 e 158: Madeira 2015, 2019, 2023, 2024).
 são poucas notícias, e as de 2020 coincidem com a pré-campanha das presidenciais.
 Na série de cada tipo, com o seu calendário, as 17 eleições têm pico, mas a
 precisão cai (11\% a 44\%), porque essas séries são menores e têm mais picos
 que não são eleições.
+
+Com o critério mais exigente (Secção~\ref{sec:picos}), ficam 10 picos
+explicados em 18 e 9 eleições com pico em 17, e nenhuma regional tem pico na
+série total. As duas regionais que contavam como tendo pico (Madeira em 2019 e
+em 2023) não o devem às suas próprias notícias: na semana de 23 de setembro de
+2019, o tipo mais frequente, segundo o rótulo do filtro, é o das legislativas
+(113 das 138 notícias), e na de 28 de agosto de 2023 é o das presidenciais
+(29 das 51).
+% Fonte: data/picos/picos_total_k3.5.csv (colunas semana, n, tipos) e calendário de src/split.py; contagem com o critério estrito em docs/diario.md, 2026-11-15.
+% Sem teste de permutação para este critério: não lhe associar valor de p.
 
 Dos sete picos não explicados, a julgar pelo título de exemplo de cada semana, dois
 são anúncios de candidaturas presidenciais fora da janela (Bloco em maio de
@@ -663,12 +783,18 @@ paralelo, pelo que são majorantes (o treino do SVM demorou 5,2 s por dobra na
 validação cruzada e 3,1 s medido em isolamento, apesar de nesta usar mais
 dados).
 
-\emph{Recolha.} Foi a etapa mais demorada em tempo de relógio: 1\,203 pedidos de
-pesquisa à API do Arquivo.pt, 65\,525 s (18,2 h) no total, e o descarregamento
-de 42\,860 páginas, das quais a última corrida (16\,680 páginas) correu a cerca de 150
-por minuto, ou seja, uns 1,9 h. O tempo inclui pausas para respeitar o limite
-de pedidos e repetições após falhas, que não separámos; reflete o limite do
-serviço e não a capacidade da máquina.
+\emph{Recolha.} Foi a etapa mais demorada: 1\,203 pedidos de pesquisa à API do
+Arquivo.pt e o descarregamento de 42\,860 páginas. O registo da pesquisa marca
+65\,525 s (18,2 h) entre o início e o fim, mas esse intervalo inclui cerca de
+16 horas em que o computador esteve suspenso; o trabalho efetivo foi de cerca
+de duas horas (cada pedido de pesquisa demora 6 a 7 s). O descarregamento
+fez-se em várias sessões, a um ritmo entre 125 e 150 páginas por minuto; a
+última (16\,680 páginas) correu a cerca de 150 por minuto, ou seja, cerca de
+1,9 h, e o total, que não cronometrámos de ponta a ponta, terá sido de cerca
+de cinco horas. Estes tempos refletem o limite de pedidos do serviço e não a
+capacidade da máquina.
+% Fontes: data/recolha/pesquisa.log, linha 75; docs/diario.md, linhas 78 (6-7 s), 108 (suspensão, ~2 h efetivas), 116, 121 e 124 (140, 125 e 150/min);
+% data/recolha/descarregar.log, linhas 1 e 57. Cinco horas: 42860/140/60 = 5,1 h (conta, ritmo médio da linha 116).
 
 \emph{Modelos de linguagem e serviços externos.} O \emph{pipeline} não usa
 nenhum modelo de linguagem generativo nem serviço pago: zero \emph{tokens} e
@@ -686,8 +812,20 @@ pesquisa por termos, pelo que as notícias que tratam uma eleição sem usar o
 vocabulário pesquisado ficam excluídas. O pré-filtro acrescenta uma segunda
 perda, cuja dimensão é estimada na Secção~\ref{sec:prefiltro}.
 \item \textbf{Custo da recolha.} Cada notícia exige um pedido adicional para
-obter o HTML arquivado. Sem pré-filtro, a descarga estimada seria de cerca de
-oito horas; o tempo efetivo foi de \pend{X h}.
+obter o HTML arquivado. Sem pré-filtro, a descarga das 170\,120 candidatas
+levaria cerca de 20 horas; com ele, cerca de cinco (Secção~\ref{sec:custo}).
+\item \textbf{Máscara das \emph{embeddings}.} Nas \emph{embeddings} de frases, a
+máscara substitui apenas as expressões que o filtro usa para atribuir o rótulo,
+e não as formas soltas que a máscara do TF-IDF também cobre (\emph{regional},
+\emph{europeia}, \emph{presidencial}), que continuam no texto de muitas
+notícias. O desvio vai num só sentido: os resultados obtidos com
+\emph{embeddings} com máscara, na classificação e nos grupos
+temáticos, tendem a sobrestimar o que essas representações conseguem sem as
+palavras do tipo de eleição, e os grupos podem estar mais próximos do tipo de
+eleição do que estariam com a máscara completa. Não se corrigiu porque obrigaria
+a recalcular as \emph{embeddings} e a refazer os grupos da
+Secção~\ref{sec:res-grupos}.
+% Decisão do Gonçalo, 2026-11-14 (D041, atualização, ponto 3). Percentagens no dev (72% / 43% / 34%) na D040, ponto 2, vindas de um script fora do projeto: não citar sem as regenerar em src/.
 \item \textbf{Cobertura do arquivo.} O corpus depende das páginas que o
 Arquivo.pt preservou e da frequência com que o fez, que pode variar entre
 jornais e ao longo do tempo. Os conteúdos mais recentes só ficam disponíveis

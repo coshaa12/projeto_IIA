@@ -94,7 +94,8 @@ def main():
             lo, hi = wilson(k, int(m.sum()))
             por_classe.append({"classe": c, "n": int(m.sum()), "certas": k, "revocacao": round(k / m.sum(), 3), "ic95_lo": lo, "ic95_hi": hi})
     res = {"n_dev_treino": len(dev), "n_avaliadas": n, "em_split_csv": 0, "resultados": linhas,
-           "por_classe": por_classe, "confusao_linhas_humano_colunas_modelo": cm.to_dict(),
+           # orient="index": chave exterior = linha (humano). cm.to_dict() indexava pela coluna (modelo), ao contrário do nome.
+           "por_classe": por_classe, "confusao_linhas_humano_colunas_modelo": cm.to_dict(orient="index"),
            "distribuicao_humana": pd.Series(real).value_counts().to_dict(),
            "distribuicao_prevista": pd.Series(prev).value_counts().to_dict()}
     (args.pasta / "resultado.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
