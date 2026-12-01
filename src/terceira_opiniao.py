@@ -3,7 +3,7 @@
 Parte de data/avaliacao_filtro/segunda_opiniao_resultado.csv (python -m src.comparar_segunda). Cada notícia
 em que as duas respostas (âmbito + tipo) diferem vai para um dos dois anotadores que ainda não a viram, com
 cargas iguais (±1), misturada e sem dizer o subgrupo, o filtro nem as respostas anteriores. Gera, em data/recolha/:
-  terceira_opiniao_<nome>.csv   ficheiro a preencher (mesmas colunas e o guia de docs/guia_anotacao.md)
+  terceira_opiniao_<nome>.csv   ficheiro a preencher (mesmas colunas e o guia de anotação do grupo)
   terceira_opiniao_chave.csv    chave (id, subgrupo, anotador original, segundo, terceiro); não anotar
 
 Uso:

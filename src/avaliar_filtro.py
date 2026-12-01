@@ -305,7 +305,7 @@ def sensibilidade_extrapolacao(c, b, a, n_class, n_sem_tipo, n_rej, res, saida):
 
 
 def efeito_anotador(v, respostas, c, res, saida):
-    """O João marcou "s" mais vezes: isso pesa nos resultados?"""
+    """Um anotador marcou "s" mais vezes: isso pesa nos resultados?"""
     print("\n" + "=" * 78 + "\nEFEITO DO ANOTADOR\n" + "=" * 78)
     chave = v.set_index("id")[["grupo", "filtro_tipo"]]
     r = respostas.merge(chave, left_on="id", right_index=True)

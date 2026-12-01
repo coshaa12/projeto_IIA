@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cobertura das eleições portuguesas, 2015–2024</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f5f6f7;
+  --ink: #16202a;
+  --ink-2: #5a6570;
+  --hair: #dde1e5;
+  --axis: #b9c1c9;
+  --band: rgba(22, 32, 42, .075);
+  --c1: #257de0;          /* série 1 */
+  --c2: #f47230;          /* série 2 / picos */
+  --mute: #aeb8c2;        /* o que não é o destaque */
+  --pos: 37, 125, 224;    /* diverging: acima dos restantes */
+  --neg: 236, 70, 71;     /* diverging: abaixo dos restantes */
+  --seq-0: 37, 125, 224;  /* sequencial (um só tom) */
+  --sel: rgba(37, 125, 224, .12);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #12171c;
+  --ink: #e8edf1;
+  --ink-2: #9aa5b0;
+  --hair: #28323b;
+  --axis: #424e59;
+  --band: rgba(255, 255, 255, .07);
+  --c1: #338ced;
+  --c2: #e76624;
+  --mute: #4b5762;
+  --pos: 51, 140, 237;
+  --neg: 235, 98, 99;
+  --seq-0: 51, 140, 237;
+  --sel: rgba(51, 140, 237, .18);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --paper: #12171c; --ink: #e8edf1; --ink-2: #9aa5b0; --hair: #28323b; --axis: #424e59;
+    --band: rgba(255, 255, 255, .07); --c1: #338ced; --c2: #e76624; --mute: #4b5762;
+    --pos: 51, 140, 237; --neg: 235, 98, 99; --seq-0: 51, 140, 237; --sel: rgba(51, 140, 237, .18);
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body {
+  margin: 0; color: var(--ink); background: var(--paper);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
+h1 { font-size: clamp(28px, 3.6vw, 42px); max-width: 26ch; }
+h2 { font-size: 24px; max-width: 22ch; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; border-radius: 3px; }
+
+/* cabeçalho + filtro */
+header { padding: 52px 0 28px; }
+.lead { margin-top: 18px; max-width: 62ch; color: var(--ink-2); font-size: 17px; }
+.barra {
+  position: sticky; top: 0; z-index: 5; background: var(--paper);
+  border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair);
+}
+.barra .wrap { display: flex; align-items: center; gap: 20px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+.barra .rot { color: var(--ink-2); font-size: 14px; }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.chip {
+  border: 1px solid transparent; background: none; border-radius: 6px; padding: 5px 11px; cursor: pointer; font-size: 14.5px;
+}
+.chip:hover { background: var(--sel); }
+.chip[aria-pressed="true"] { border-color: var(--c1); background: var(--sel); font-weight: 600; }
+.tema { margin-left: auto; border: 1px solid var(--hair); background: none; border-radius: 6px; padding: 5px 11px; cursor: pointer; font-size: 14px; color: var(--ink-2); }
+
+/* secções: coluna de leitura à esquerda, gráfico à direita */
+.sec { display: grid; grid-template-columns: minmax(230px, 290px) minmax(0, 1fr); gap: 56px; padding: 56px 0; border-bottom: 1px solid var(--hair); }
+.sec:last-of-type { border-bottom: 0; }
+.txt p { margin-top: 14px; font-size: 15.5px; }
+.txt .nota { color: var(--ink-2); font-size: 13.5px; }
+.txt strong { font-weight: 650; }
+.fig { min-width: 0; }
+@media (max-width: 920px) { .sec { grid-template-columns: 1fr; gap: 24px; } .wrap { padding: 0 18px; } .fig { overflow-x: auto; } .grade { min-width: 640px; } }
+
+/* legendas, tabelas */
+.leg { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13.5px; color: var(--ink-2); margin-bottom: 8px; align-items: center; }
+.leg i { display: inline-block; vertical-align: -2px; margin-right: 6px; }
+.k-q { width: 11px; height: 11px; border-radius: 2px; }
+details { margin-top: 14px; }
+summary { cursor: pointer; font-size: 14px; color: var(--ink-2); }
+table.t { border-collapse: collapse; font-size: 13.5px; margin-top: 8px; width: 100%; }
+table.t th, table.t td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nums; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: inherit; fill: var(--ink-2); font-size: 12px; }
+svg text.ink { fill: var(--ink); }
+svg .grid { stroke: var(--hair); stroke-width: 1; }
+svg .axis { stroke: var(--axis); stroke-width: 1; }
+.seg { display: inline-flex; border: 1px solid var(--hair); border-radius: 7px; overflow: hidden; margin: 0 10px 12px 0; }
+.seg button { border: 0; background: none; padding: 5px 12px; font-size: 14px; cursor: pointer; color: var(--ink-2); }
+.seg button + button { border-left: 1px solid var(--hair); }
+.seg button[aria-pressed="true"] { background: var(--sel); color: var(--ink); font-weight: 600; }
+
+/* grelhas (grupos, matriz, entidades) */
+.grade { display: grid; gap: 2px; font-size: 13.5px; }
+.grade > div { padding: 7px 8px; min-height: 40px; display: flex; flex-direction: column; justify-content: center; }
+.grade .cab { color: var(--ink-2); font-size: 13px; justify-content: flex-end; }
+.grade .lin { padding-left: 0; }
+.grade .lin b { font-weight: 600; font-size: 14px; }
+.grade .lin span { color: var(--ink-2); font-size: 12.5px; }
+.cel { border-radius: 3px; align-items: flex-start; cursor: default; font-variant-numeric: tabular-nums; }
+.cel b { font-weight: 650; font-size: 15px; }
+.cel small { font-size: 11.5px; color: var(--ink-2); }
+.cel.sem { background: rgba(120, 130, 140, .09); }
+.cel.sem b { font-weight: 500; color: var(--ink-2); }
+.cel[tabindex]:hover, .cel[tabindex]:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.cel.dest { box-shadow: inset 0 0 0 2px var(--ink); }
+.escala { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); margin-top: 14px; }
+.escala .rampa { width: 160px; height: 10px; border-radius: 2px; }
+
+#dica {
+  position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--paper);
+  border-radius: 6px; padding: 8px 11px; font-size: 13px; line-height: 1.4; max-width: 300px; display: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+#dica .v { font-size: 15px; font-weight: 700; }
+#dica .s { opacity: .8; }
+footer { padding: 32px 0 64px; color: var(--ink-2); font-size: 13.5px; border-top: 1px solid var(--hair); }
+footer p { max-width: 90ch; margin-top: 8px; }
+@media (prefers-reduced-motion: no-preference) { .chip, .cel { transition: background-color .12s; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Cobertura das eleições portuguesas, 2015–2024</h1>
+  <p class="lead" id="lead"></p>
+</header>
+<div class="barra"><div class="wrap">
+  <span class="rot" id="rot-filtro">Tipo de eleição</span>
+  <div class="chips" id="chips" role="group" aria-labelledby="rot-filtro"></div>
+  <button class="tema" id="tema" type="button">Tema: automático</button>
+</div></div>
+
+<main class="wrap">
+  <section class="sec" id="cron">
+    <div class="txt"><h2 id="cron-h"></h2><p id="cron-p"></p><p class="nota" id="cron-n"></p></div>
+    <div class="fig">
+      <div class="leg" id="cron-leg"></div>
+      <svg id="cron-svg" role="img" tabindex="0" aria-label="Notícias por semana, com picos e janelas das eleições. Use as setas para percorrer as semanas."></svg>
+      <details><summary id="cron-sum"></summary><table class="t" id="cron-tab"></table></details>
+    </div>
+  </section>
+
+  <section class="sec" id="grp">
+    <div class="txt"><h2 id="grp-h"></h2><p id="grp-p"></p><p class="nota" id="grp-n"></p></div>
+    <div class="fig">
+      <div class="grade" id="grp-grade"></div>
+      <div class="escala" id="grp-esc"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="cls">
+    <div class="txt"><h2 id="cls-h"></h2><p id="cls-p"></p><p class="nota" id="cls-n"></p></div>
+    <div class="fig">
+      <svg id="cls-barras" role="img" aria-label="F1-macro de cada modelo no teste, com intervalo de confiança a 95%"></svg>
+      <h3 style="font-size:16px;margin:34px 0 4px">Onde o modelo se engana</h3>
+      <p style="font-size:14px;color:var(--ink-2);margin-bottom:12px">Matriz de confusão do SVM principal no teste. Linhas: tipo segundo o filtro; colunas: previsão. A cor é a fração da linha.</p>
+      <div class="grade" id="cls-matriz"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="ent">
+    <div class="txt"><h2 id="ent-h"></h2><p id="ent-p"></p><p class="nota" id="ent-n"></p></div>
+    <div class="fig">
+      <div>
+        <div class="seg" id="ent-tarefa" role="group" aria-label="O que mostrar"></div>
+        <div class="seg" id="ent-dim" role="group" aria-label="Agrupar por"></div>
+      </div>
+      <div class="grade" id="ent-grade"></div>
+      <div class="escala" id="ent-esc"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="fal">
+    <div class="txt"><h2 id="fal-h"></h2><p id="fal-p"></p><p class="nota" id="fal-n"></p></div>
+    <div class="fig">
+      <div class="leg" id="fal-leg"></div>
+      <svg id="fal-svg" role="img" aria-label="Falhas lidas, por categoria, segundo os autores e segundo o assistente"></svg>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p id="rodape"></p>
+</div></footer>
+<div id="dica" role="tooltip"></div>
+
+<script>
+"use strict";
+const D = /*DADOS*/null;
+
+/* ---------- utilitários ---------- */
+const NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d = 1) => x.toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (x, d = 1) => fmt(x * 100, d) + "%";
+const int = (x) => x.toLocaleString("pt-PT");
+const NOME_TIPO = { todos: "todas as eleições", autarquicas: "autárquicas", europeias: "europeias", legislativas: "legislativas",
+                    presidenciais: "presidenciais", regionais: "regionais" };
+const NOME_JORNAL = { dn: "DN", expresso: "Expresso", jn: "JN", observador: "Observador", publico: "Público", rtp: "RTP" };
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const dataCurta = (iso) => { const [a, m, d] = iso.split("-"); return `${+d} ${MESES[+m - 1]} ${a}`; };
+
+function svg(tag, attrs, pai) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (pai) pai.appendChild(e);
+  return e;
+}
+function html(tag, attrs, pai, texto) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (texto !== undefined) e.textContent = texto;
+  if (pai) pai.appendChild(e);
+  return e;
+}
+const dica = $("dica");
+function mostrarDica(ev, linhas) {   // linhas: [{v:"valor"}, {s:"texto secundário"}]; textContent sempre
+  dica.replaceChildren();
+  for (const l of linhas) html("div", { class: l.v ? "v" : "s" }, dica, l.v || l.s);
+  dica.style.display = "block";
+  const r = ev.target.getBoundingClientRect();
+  const x = ev.clientX !== undefined && ev.clientX > 0 ? ev.clientX : r.left + r.width / 2;
+  const y = ev.clientY !== undefined && ev.clientY > 0 ? ev.clientY : r.top;
+  const w = dica.offsetWidth, h = dica.offsetHeight;
+  dica.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 14)) + "px";
+  dica.style.top = Math.max(8, y - h - 12 < 8 ? y + 18 : y - h - 12) + "px";
+}
+const esconderDica = () => { dica.style.display = "none"; };
+function ligarDica(el, fn) {
+  el.addEventListener("pointermove", (e) => mostrarDica(e, fn()));
+  el.addEventListener("focus", (e) => mostrarDica(e, fn()));
+  el.addEventListener("pointerleave", esconderDica);
+  el.addEventListener("blur", esconderDica);
+}
+
+/* ---------- estado: o filtro global é o tipo de eleição ---------- */
+const TIPOS = ["autarquicas", "europeias", "legislativas", "presidenciais", "regionais"];
+const estado = { tipo: "todos", tarefa: "partido", dim: "tipo", cron: null };
+
+/* ---------- cabeçalho ---------- */
+$("lead").textContent =
+  `${int(D.n_corpus)} notícias de seis jornais (DN, Expresso, JN, Observador, Público e RTP), recolhidas no Arquivo.pt, ` +
+  `sobre ${D.cronologia.eleicoes.todos.length} eleições. O tipo de eleição vem de um filtro de palavras-chave; ` +
+  `os grupos temáticos e os picos vêm do texto e das datas das notícias.`;
+
+const chips = $("chips");
+for (const t of ["todos", ...TIPOS]) {
+  const b = html("button", { class: "chip", type: "button", "aria-pressed": String(t === "todos") }, chips, t === "todos" ? "Todas" : NOME_TIPO[t][0].toUpperCase() + NOME_TIPO[t].slice(1));
+  b.addEventListener("click", () => { estado.tipo = t; desenharTudo(); });
+}
+const temaBtn = $("tema");
+const temas = ["auto", "light", "dark"], rotTema = { auto: "automático", light: "claro", dark: "escuro" };
+let iTema = 0;
+temaBtn.addEventListener("click", () => {
+  iTema = (iTema + 1) % 3;
+  const t = temas[iTema];
+  if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+  temaBtn.textContent = "Tema: " + rotTema[t];
+  desenharTudo();
+});
+
+/* ---------- 1. cronologia ---------- */
+function semPico() {
+  const s = D.cronologia.sem_pico_total_por_tipo, n = Object.values(s).reduce((p, q) => p + q, 0);
+  if (!n) return " Todas as eleições têm um pico.";
+  const sing = { autarquicas: "autárquica", europeias: "europeia", legislativas: "legislativa", presidenciais: "presidencial", regionais: "regional" };
+  const partes = Object.entries(s).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${v === 1 ? sing[k] : NOME_TIPO[k]}`);
+  return ` ${n === 1 ? "A eleição sem pico é" : `As ${n} eleições sem pico são`}: ${partes.join(", ")}.`;
+}
+function cronologia() {
+  const C = D.cronologia, t = estado.tipo, serie = C.series[t], picos = C.picos[t], eleicoes = C.eleicoes[t];
+  const N = serie.length, W = 880, H = 330, m = { l: 46, r: 12, t: 26, b: 32 };
+  const ymax = Math.max(...serie);
+  const passo = ymax > 300 ? 100 : ymax > 120 ? 50 : ymax > 50 ? 20 : 10;
+  const topo = Math.ceil(ymax / passo) * passo;
+  const x = (i) => m.l + (i / (N - 1)) * (W - m.l - m.r);
+  const y = (v) => H - m.b - (v / topo) * (H - m.t - m.b);
+  const t0 = Date.parse(C.semanas[0]);
+  const idxData = (iso) => (Date.parse(iso) - t0) / (7 * 86400000);
+
+  const s = $("cron-svg"); s.replaceChildren(); s.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  for (let v = 0; v <= topo; v += passo) {
+    svg("line", { class: "grid", x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, s);
+    svg("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, s).textContent = int(v);
+  }
+  svg("text", { x: m.l, y: 12, class: "ink" }, s).textContent = "Notícias por semana";
+  for (let a = 2015; a <= 2025; a++) {
+    const i = idxData(`${a}-01-01`);
+    if (i < 0 || i > N - 1) continue;
+    svg("line", { class: "axis", x1: x(i), x2: x(i), y1: H - m.b, y2: H - m.b + 5 }, s);
+    if (a < 2025) svg("text", { x: x(idxData(`${a}-07-01`)), y: H - m.b + 19, "text-anchor": "middle" }, s).textContent = a;
+  }
+  svg("line", { class: "axis", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }, s);
+  // janelas das eleições
+  for (const d of eleicoes) {
+    const a = x(idxData(d) + C.janela[0] / 7), b = x(idxData(d) + C.janela[1] / 7);
+    svg("rect", { x: a, y: m.t, width: Math.max(b - a, 2), height: H - m.t - m.b, fill: "var(--band)" }, s);
+  }
+  // linha + área
+  let d = "";
+  serie.forEach((v, i) => { d += (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); });
+  svg("path", { d: d + `L${x(N - 1)} ${y(0)}L${x(0)} ${y(0)}Z`, fill: "var(--c1)", opacity: .1 }, s);
+  svg("path", { d, fill: "none", stroke: "var(--c1)", "stroke-width": 1.6, "stroke-linejoin": "round" }, s);
+  // picos
+  for (const p of picos) {
+    const cx = x(p.i), cy = y(p.n) - 7;
+    const g = svg("path", { d: `M${cx - 5} ${cy - 8}L${cx + 5} ${cy - 8}L${cx} ${cy}Z`, fill: p.explicado ? "var(--c2)" : "var(--paper)", stroke: "var(--c2)", "stroke-width": 1.6 }, s);
+    g.setAttribute("aria-hidden", "true");
+  }
+  // rótulos diretos: os três picos mais altos
+  [...picos].sort((a, b) => b.n - a.n).slice(0, 3).forEach((p) => {
+    const dt = new Date(Date.parse(C.semanas[p.i]));
+    const lado = x(p.i) > W - 90 ? "end" : "start";
+    svg("text", { x: x(p.i) + (lado === "end" ? -8 : 8), y: y(p.n) - 17, "text-anchor": lado, class: "ink" }, s)
+      .textContent = `${int(p.n)} · ${MESES[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
+  });
+  // cursor
+  const cur = svg("g", { style: "display:none" }, s);
+  const linhaV = svg("line", { x1: 0, x2: 0, y1: m.t, y2: H - m.b, stroke: "var(--ink)", "stroke-width": 1 }, cur);
+  const bola = svg("circle", { r: 4.5, fill: "var(--c1)", stroke: "var(--paper)", "stroke-width": 2 }, cur);
+  const sobre = svg("rect", { x: m.l, y: 0, width: W - m.l - m.r, height: H - m.b, fill: "transparent" }, s);
+
+  const infoSemana = (i) => {
+    const ini = C.semanas[i], fim = new Date(Date.parse(ini) + 6 * 86400000).toISOString().slice(0, 10);
+    const linhas = [{ v: `${int(serie[i])} notícias` }, { s: `semana de ${dataCurta(ini)} a ${dataCurta(fim)}` }];
+    const pico = picos.find((p) => p.i === i);
+    if (pico) linhas.push({ s: `pico (z = ${fmt(pico.z)})${pico.explicado ? ", perto de uma eleição" : ", sem eleição por perto"}` });
+    if (pico && pico.exemplo) linhas.push({ s: "«" + pico.exemplo + "»" });
+    const iniD = Date.parse(ini), fimD = iniD + 6 * 86400000;
+    const el = eleicoes.filter((e) => iniD <= Date.parse(e) + C.janela[1] * 86400000 && fimD >= Date.parse(e) + C.janela[0] * 86400000);
+    if (el.length) linhas.push({ s: "janela da eleição de " + el.map(dataCurta).join(", ") });
+    return linhas;
+  };
+  const mover = (i, ev) => {
+    i = Math.max(0, Math.min(N - 1, i)); estado.cron = i;
+    cur.style.display = "";
+    linhaV.setAttribute("x1", x(i)); linhaV.setAttribute("x2", x(i));
+    bola.setAttribute("cx", x(i)); bola.setAttribute("cy", y(serie[i]));
+    mostrarDica(ev, infoSemana(i));
+  };
+  sobre.addEventListener("pointermove", (ev) => {
+    const r = s.getBoundingClientRect(), px = ((ev.clientX - r.left) / r.width) * W;
+    mover(Math.round(((px - m.l) / (W - m.l - m.r)) * (N - 1)), ev);
+  });
+  sobre.addEventListener("pointerleave", () => { cur.style.display = "none"; esconderDica(); });
+  s.onkeydown = (ev) => {
+    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    ev.preventDefault();
+    const i = (estado.cron ?? 0) + (ev.key === "ArrowRight" ? 1 : -1) * (ev.shiftKey ? 8 : 1);
+    mover(i, { target: s, clientX: 0, clientY: 0 });
+  };
+  s.onblur = () => { cur.style.display = "none"; esconderDica(); };
+
+  // legenda
+  const L = $("cron-leg"); L.replaceChildren();
+  const li = (icone, txt) => {
+    const sp = html("span", { style: "display:inline-flex;align-items:center;gap:7px" }, L);
+    const ic = svg("svg", { width: 18, height: 12, viewBox: "0 0 18 12", style: "width:18px;height:12px;flex:none" }, sp);
+    icone(ic); sp.appendChild(document.createTextNode(txt));
+  };
+  li((g) => svg("line", { x1: 0, x2: 18, y1: 6, y2: 6, stroke: "var(--c1)", "stroke-width": 2 }, g), "notícias por semana");
+  li((g) => svg("rect", { x: 0, y: 0, width: 18, height: 12, fill: "var(--band)", stroke: "var(--axis)" }, g), "de 21 dias antes a 7 depois de uma eleição");
+  li((g) => svg("path", { d: "M4 1L14 1L9 10Z", fill: "var(--c2)", stroke: "var(--c2)", "stroke-width": 1.6 }, g), "pico perto de uma eleição");
+  li((g) => svg("path", { d: "M4 1L14 1L9 10Z", fill: "var(--paper)", stroke: "var(--c2)", "stroke-width": 1.6 }, g), "pico sem eleição por perto");
+
+  // texto
+  const av = C.avaliacao[t], nel = eleicoes.length, comPico = C.eleicoes_com_pico[t];
+  $("cron-h").textContent = t === "todos"
+    ? `Há um pico de cobertura em ${comPico} das ${nel} eleições`
+    : `Nas ${NOME_TIPO[t]}, ${comPico} de ${nel} eleições têm pico`;
+  $("cron-p").textContent =
+    `${av.n_picos} semanas passam do limiar (z ≥ 3,5) e ${av.explicados} delas caem perto de uma eleição` +
+    (av.n_picos ? ` (${pct(av.explicados / av.n_picos, 0)}), contra ${pct(av.acaso, 0)} esperados ao acaso.` : ".") +
+    (t === "todos" ? semPico() : " Cada tipo tem o seu próprio limiar: nas séries pequenas, como as das regionais, é mais fácil haver picos do que na série total.");
+  $("cron-n").textContent = "Pico: semana cuja contagem se afasta da mediana das 27 semanas à volta (z robusto). Passe o rato, ou use as setas do teclado, para ler cada semana.";
+  $("cron-sum").textContent = `Ver os ${picos.length} picos em tabela`;
+  const tab = $("cron-tab"); tab.replaceChildren();
+  const th = html("tr", {}, html("thead", {}, tab));
+  ["Semana de", "Notícias", "z", "Perto de uma eleição", t === "todos" ? "Primeira notícia da semana" : ""].forEach((c, k) => html("th", { class: k === 1 || k === 2 ? "n" : "" }, th, c));
+  const tb = html("tbody", {}, tab);
+  for (const p of picos) {
+    const tr = html("tr", {}, tb);
+    html("td", {}, tr, dataCurta(C.semanas[p.i])); html("td", { class: "n" }, tr, int(p.n)); html("td", { class: "n" }, tr, fmt(p.z));
+    html("td", {}, tr, p.explicado ? "sim" : "não"); html("td", {}, tr, p.exemplo || "");
+  }
+}
+
+/* ---------- 2. grupos por jornal ---------- */
+function grupos() {
+  const G = D.grupos, grade = $("grp-grade"); grade.replaceChildren();
+  grade.style.gridTemplateColumns = "minmax(150px, 1.5fr) repeat(6, minmax(70px, 1fr))";
+  html("div", { class: "cab" }, grade, "");
+  for (const j of G.jornais) { const c = html("div", { class: "cab" }, grade); html("b", {}, c, NOME_JORNAL[j]); html("span", {}, c, int(G.n_jornal[j]) + " notícias"); }
+  const MAX = 9;   // pontos percentuais para a cor cheia
+  for (const g of G.grupos) {
+    const l = html("div", { class: "lin" }, grade); html("b", {}, l, g.nome); html("span", {}, l, `${fmt(g.pct)}% do corpus · ${g.termos.slice(0, 3).join(", ")}`);
+    for (const j of G.jornais) {
+      const c = g.celulas[j];
+      const cel = html("div", { class: "cel" + (c.sig ? "" : " sem"), tabindex: "0", "aria-label": `${g.nome}, ${NOME_JORNAL[j]}: ${pct(c.frac)}` }, grade);
+      html("b", {}, cel, pct(c.frac)); html("small", {}, cel, `${fmt(c.lo * 100)}–${fmt(c.hi * 100)}`);
+      if (c.sig) {
+        const a = Math.min(Math.abs(c.dif * 100) / MAX, 1) * 0.5 + 0.1;
+        cel.style.background = `rgba(var(${c.dif > 0 ? "--pos" : "--neg"}), ${a.toFixed(2)})`;
+      }
+      ligarDica(cel, () => [{ v: `${pct(c.frac)} das notícias de ${NOME_JORNAL[j]}` }, { s: `${g.nome} · IC95 ${fmt(c.lo * 100)}–${fmt(c.hi * 100)}%` },
+        { s: `${c.sig ? "" : "sem diferença clara · "}${c.dif > 0 ? "+" : ""}${fmt(c.dif * 100)} pontos face aos outros jornais (IC ${fmt(c.dif_lo * 100)} a ${fmt(c.dif_hi * 100)})` }]);
+    }
+  }
+  const e = $("grp-esc"); e.replaceChildren();
+  html("span", {}, e, "abaixo dos outros");
+  html("div", { class: "rampa", style: "background:linear-gradient(90deg, rgba(var(--neg),.6), rgba(var(--neg),.1) 42%, rgba(120,130,140,.12) 50%, rgba(var(--pos),.1) 58%, rgba(var(--pos),.6))" }, e);
+  html("span", {}, e, "acima · cinzento: sem diferença clara");
+  $("grp-h").textContent = "Os jornais não dedicam o mesmo espaço a cada tema";
+  $("grp-p").textContent = `${D.grupos.n_sig} das ${D.grupos.n_cel} diferenças entre um jornal e os restantes têm um intervalo (por blocos de mês) que exclui o zero. A cor mostra o tamanho da diferença, até ${MAX} pontos percentuais.`;
+  $("grp-n").textContent = "Os oito grupos vêm de k-médias sobre embeddings de frases, com as expressões do tipo de eleição mascaradas. Parte da diferença entre jornais vem do filtro de recolha, que perde mais notícias em uns do que noutros (revocação de 0,46 a 0,79, medida em amostras anotadas).";
+}
+
+/* ---------- 3. classificação ---------- */
+const NOME_MODELO = { M2: "SVM, TF-IDF 1-2-gramas (principal)", M4: "Regressão logística, TF-IDF 1-grama", M4b: "Regressão logística, TF-IDF 1-2-gramas",
+  M1: "Regra de palavras-chave do filtro", M3: "SVM, TF-IDF com máscara do tipo", M5: "SVM, embeddings de frases", M0: "Classe maioritária" };
+function classificacao() {
+  const K = D.classificacao, ms = [...K.modelos].sort((a, b) => b.f1 - a.f1);
+  const s = $("cls-barras"); s.replaceChildren();
+  const W = 880, linha = 34, m = { l: 250, r: 150, t: 22, b: 8 }, H = m.t + ms.length * linha + m.b;
+  s.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = (v) => m.l + v * (W - m.l - m.r);
+  svg("text", { x: m.l, y: 12, class: "ink" }, s).textContent = "F1-macro no teste, com intervalo de confiança a 95%";
+  for (let v = 0; v <= 1.0001; v += 0.25) {
+    svg("line", { class: "grid", x1: x(v), x2: x(v), y1: m.t - 2, y2: H - m.b }, s);
+  }
+  ms.forEach((md, i) => {
+    const yy = m.t + i * linha, p = md.id === "M2";
+    svg("text", { x: m.l - 12, y: yy + 20, "text-anchor": "end", class: p ? "ink" : "", style: p ? "font-weight:650" : "" }, s).textContent = NOME_MODELO[md.id] || md.nome;
+    const g = svg("g", { tabindex: "0", "aria-label": `${NOME_MODELO[md.id]}: F1-macro ${fmt(md.f1, 3)}` }, s);
+    svg("rect", { x: m.l, y: yy + 6, width: x(md.f1) - m.l, height: 18, rx: 3, fill: p ? "var(--c1)" : "var(--mute)" }, g);
+    svg("line", { x1: x(md.lo), x2: x(md.hi), y1: yy + 15, y2: yy + 15, stroke: "var(--ink)", "stroke-width": 1.5 }, g);
+    svg("line", { x1: x(md.lo), x2: x(md.lo), y1: yy + 10, y2: yy + 20, stroke: "var(--ink)", "stroke-width": 1.5 }, g);
+    svg("line", { x1: x(md.hi), x2: x(md.hi), y1: yy + 10, y2: yy + 20, stroke: "var(--ink)", "stroke-width": 1.5 }, g);
+    svg("rect", { x: m.l, y: yy, width: W - m.l - m.r + 60, height: linha, fill: "transparent" }, g);
+    svg("text", { x: x(md.hi) + 10, y: yy + 20, class: p ? "ink" : "", style: p ? "font-weight:650" : "" }, g).textContent = fmt(md.f1, 3);
+    ligarDica(g, () => [{ v: `F1-macro ${fmt(md.f1, 4)}` }, { s: `IC95 ${fmt(md.lo, 4)} a ${fmt(md.hi, 4)}` }, { s: `exatidão ${pct(md.acc)} · ${NOME_MODELO[md.id]}` }]);
+  });
+  // matriz
+  const mat = K.matriz, cl = K.classes, g = $("cls-matriz"); g.replaceChildren();
+  g.style.gridTemplateColumns = "minmax(110px, 1.2fr) repeat(5, minmax(60px, 1fr))";
+  html("div", { class: "cab" }, g, "");
+  cl.forEach((c) => html("div", { class: "cab" }, g, "prevê " + NOME_TIPO[c]));
+  let erros = 0, paraLeg = 0, total = 0;
+  mat.forEach((linhaM, a) => {
+    const soma = linhaM.reduce((p, q) => p + q, 0); total += soma;
+    const l = html("div", { class: "lin" + "" }, g); html("b", {}, l, NOME_TIPO[cl[a]]); html("span", {}, l, `${int(soma)} notícias`);
+    linhaM.forEach((v, b) => {
+      const f = v / soma, cel = html("div", { class: "cel" + (estado.tipo === cl[a] ? " dest" : ""), tabindex: "0", "aria-label": `${v} notícias de ${NOME_TIPO[cl[a]]} previstas como ${NOME_TIPO[cl[b]]}` }, g);
+      const forte = f > 0.55;
+      cel.style.background = `rgba(var(--seq-0), ${(a === b ? 0.15 + f * 0.75 : Math.min(0.12 + f * 4, 0.7)).toFixed(2)})`;
+      if (v === 0) cel.style.background = "transparent";
+      const bn = html("b", {}, cel, int(v)); if (forte) bn.style.color = "#fff";
+      html("small", {}, cel, pct(f)); if (forte) cel.lastChild.style.color = "rgba(255,255,255,.85)";
+      if (a !== b) { erros += v; if (cl[b] === "legislativas") paraLeg += v; }
+      ligarDica(cel, () => [{ v: `${int(v)} de ${int(soma)} (${pct(f)})` }, { s: `${NOME_TIPO[cl[a]]} previstas como ${NOME_TIPO[cl[b]]}` }]);
+    });
+  });
+  const m1 = K.modelos.find((x) => x.id === "M1"), m2 = K.modelos.find((x) => x.id === "M2");
+  $("cls-h").textContent = "A regra de palavras-chave já acerta quase tudo; o modelo acrescenta cerca de 3 pontos";
+  $("cls-p").textContent = `O SVM chega a ${fmt(m2.f1, 3)} de F1-macro, contra ${fmt(m1.f1, 3)} da regra do próprio filtro e ${fmt(D.classificacao.modelos.find((x) => x.id === "M0").f1, 3)} da classe maioritária. ` +
+    `Dos ${int(erros)} erros em ${int(total)} notícias, ${int(paraLeg)} (${pct(paraLeg / erros, 0)}) foram previstos como legislativas, a classe mais frequente.` +
+    (estado.tipo !== "todos" ? ` Para ${NOME_TIPO[estado.tipo]}: precisão ${fmt(K.por_classe[estado.tipo].p, 3)}, revocação ${fmt(K.por_classe[estado.tipo].r, 3)}.` : "");
+  $("cls-n").textContent = "O rótulo vem do filtro de palavras-chave, por isso estes números medem a concordância com ele. Contra anotadores humanos (153 notícias), o filtro acerta o tipo em 96,1% e o modelo em 92,8%, sem diferença demonstrada (McNemar exato, p = 0,18). O teste foi aberto uma só vez.";
+}
+
+/* ---------- 4. entidades ---------- */
+function entidades() {
+  const E = D.entidades[estado.tarefa][estado.dim], cols = E.colunas, grade = $("ent-grade"); grade.replaceChildren();
+  grade.style.gridTemplateColumns = `minmax(150px, 1.4fr) repeat(${cols.length}, minmax(70px, 1fr))`;
+  html("div", { class: "cab" }, grade, "");
+  for (const c of cols) { const d = html("div", { class: "cab" }, grade); html("b", {}, d, estado.dim === "tipo" ? NOME_TIPO[c] : NOME_JORNAL[c]); html("span", {}, d, int(E.linhas[0].celulas[c].base) + " notícias"); }
+  const max = Math.max(...E.linhas.flatMap((l) => cols.map((c) => l.celulas[c].p)));
+  for (const l of E.linhas) {
+    const r = html("div", { class: "lin" }, grade); html("b", {}, r, l.nome);
+    for (const c of cols) {
+      const v = l.celulas[c], cel = html("div", { class: "cel" + (estado.dim === "tipo" && estado.tipo === c ? " dest" : ""), tabindex: "0", "aria-label": `${l.nome}, ${c}: ${pct(v.p)}` }, grade);
+      cel.style.background = `rgba(var(--seq-0), ${(0.05 + (v.p / max) * 0.65).toFixed(2)})`;
+      const forte = v.p / max > 0.8; const b = html("b", {}, cel, pct(v.p, 0)); if (forte) b.style.color = "#fff";
+      ligarDica(cel, () => [{ v: `${l.nome} em ${pct(v.p)} das notícias` }, { s: `${int(v.n)} de ${int(v.base)} notícias · ${estado.dim === "tipo" ? NOME_TIPO[c] : NOME_JORNAL[c]}` }]);
+    }
+  }
+  const e = $("ent-esc"); e.replaceChildren();
+  html("span", {}, e, "0%"); html("div", { class: "rampa", style: "background:linear-gradient(90deg, rgba(var(--seq-0),.05), rgba(var(--seq-0),.7))" }, e);
+  html("span", {}, e, pct(max, 0) + " (a coluna mais alta)");
+  // texto
+  const part = D.entidades.partido.tipo, topo = (c) => [...part.linhas].sort((a, b) => b.celulas[c].p - a.celulas[c].p).slice(0, 2).map((x) => x.nome);
+  const todosPSPSD = TIPOS.every((c) => { const t = topo(c); return t.includes("PS") && t.includes("PSD"); });
+  $("ent-h").textContent = todosPSPSD ? "PS e PSD são os partidos mais citados em todos os tipos de eleição" : "Os partidos mais citados mudam com o tipo de eleição";
+  const ref = estado.tipo !== "todos" ? estado.tipo : "legislativas", tp = [...part.linhas].sort((a, b) => b.celulas[ref].p - a.celulas[ref].p).slice(0, 2);
+  $("ent-p").textContent = `Nas ${NOME_TIPO[ref]}, ${tp[0].nome} aparece em ${pct(tp[0].celulas[ref].p, 0)} das notícias e ${tp[1].nome} em ${pct(tp[1].celulas[ref].p, 0)}. Cada célula é a fração das notícias da coluna que mencionam a entidade; uma notícia pode mencionar várias.`;
+  $("ent-n").textContent = estado.tarefa === "partido"
+    ? "O dicionário de partidos acerta bem (F1 0,919 em 110 notícias anotadas à mão)."
+    : "Os candidatos são o ponto fraco do extrator: F1 0,584 e precisão 0,48 em 110 notícias anotadas. Líderes e primeiros-ministros contam como candidatos. Ler como indicativo.";
+}
+
+/* ---------- 5. falhas ---------- */
+const CATS = ["Rótulo do filtro errado (o modelo acerta)", "Não é eleição desse tipo (menção de passagem)", "Eleição estrangeira",
+  "Palavra só no título, ou texto curto", "Vários tipos de eleição no texto", "O modelo confunde por vocabulário"];
+function falhas() {
+  const F = D.falhas, s = $("fal-svg"); s.replaceChildren();
+  const W = 880, bloco = 54, m = { l: 290, r: 60, t: 6, b: 6 }, H = m.t + 6 * bloco + m.b, max = Math.max(...Object.values(F.autores), ...Object.values(F.assistente));
+  s.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = (v) => m.l + (v / max) * (W - m.l - m.r);
+  "123456".split("").forEach((c, i) => {
+    const yy = m.t + i * bloco;
+    svg("text", { x: m.l - 14, y: yy + 28, "text-anchor": "end", class: "ink" }, s).textContent = CATS[i];
+    [["autores", "var(--c1)", 8], ["assistente", "var(--c2)", 28]].forEach(([k, cor, dy]) => {
+      const v = F[k][c], g = svg("g", { tabindex: "0", "aria-label": `${CATS[i]}, ${k}: ${v}` }, s);
+      svg("rect", { x: m.l, y: yy + dy - 3, width: Math.max(x(v) - m.l, 1), height: 16, rx: 2, fill: cor }, g);
+      svg("rect", { x: m.l, y: yy + dy - 6, width: W - m.l, height: 22, fill: "transparent" }, g);
+      svg("text", { x: x(v) + 7, y: yy + dy + 9 }, g).textContent = v;
+      ligarDica(g, () => [{ v: `${v} falhas` }, { s: `${CATS[i]} · ${k === "autores" ? "leitura dos autores" : "leitura do assistente"}` }]);
+    });
+  });
+  const L = $("fal-leg"); L.replaceChildren();
+  [["var(--c1)", `autores (${F.n_autores} casos classificados)`], ["var(--c2)", `assistente de IA (${F.total} casos)`]].forEach(([c, t]) => {
+    const sp = html("span", {}, L); html("i", { class: "k-q", style: "background:" + c }, sp); sp.appendChild(document.createTextNode(t));
+  });
+  const rot = ["1", "2", "3"].reduce((p, c) => p + F.autores[c], 0);
+  $("fal-h").textContent = `A maioria dos erros do modelo está no rótulo ou no âmbito, não no modelo`;
+  $("fal-p").textContent = `Dos ${F.n_autores} casos classificados pelos autores, ${rot} (${pct(rot / F.n_autores, 0)}) são das categorias 1 a 3: o rótulo do filtro está errado ou a notícia não é desse tipo de eleição. ` +
+    `A leitura do assistente dá o mesmo desenho: concorda em ${F.concordam} dos ${F.n_autores} casos (kappa ${fmt(F.kappa, 2)}) e em ${F.binaria} quando só se separa rótulo ou âmbito (1 a 3) do erro do modelo (4 a 6).`;
+  $("fal-n").textContent = "Cada falha foi lida por um só dos quatro autores, sem segunda leitura humana, pelo que o kappa compara um humano com o assistente. Amostra de 51 falhas do desenvolvimento, não do teste. Duas ficaram sem categoria.";
+}
+
+/* ---------- ligação ---------- */
+function controlos() {
+  const a = $("ent-tarefa"); a.replaceChildren();
+  [["partido", "Partidos"], ["candidato", "Candidatos"]].forEach(([k, t]) => {
+    const b = html("button", { type: "button", "aria-pressed": String(estado.tarefa === k) }, a, t); b.addEventListener("click", () => { estado.tarefa = k; entidades(); controlos(); });
+  });
+  const d = $("ent-dim"); d.replaceChildren();
+  [["tipo", "Por tipo de eleição"], ["jornal", "Por jornal"]].forEach(([k, t]) => {
+    const b = html("button", { type: "button", "aria-pressed": String(estado.dim === k) }, d, t); b.addEventListener("click", () => { estado.dim = k; entidades(); controlos(); });
+  });
+}
+function desenharTudo() {
+  [...chips.children].forEach((b, i) => b.setAttribute("aria-pressed", String(["todos", ...TIPOS][i] === estado.tipo)));
+  cronologia(); grupos(); classificacao(); entidades(); falhas(); controlos();
+}
+$("rodape").textContent = "Dados agregados do pipeline do projeto (Grupo 09, opção 10): série semanal e picos (src/picos.py), grupos e intervalos (src/agrupar.py, src/ic_grupos.py), teste (src/teste_a.py), extração (src/entidades.py) e análise de falhas (src/analise_erros.py). Gerado por src/painel.py. O filtro de tipo de eleição afeta a cronologia, a matriz de confusão e as entidades; os grupos e a análise de falhas são sempre sobre todas as eleições.";
+desenharTudo();
+</script>
+</body>
+</html>

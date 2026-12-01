@@ -4,7 +4,7 @@ O texto principal e a data vêm do trafilatura (remove menus, partilhas, "Mais
 populares", etc.). A secção vem dos metadados da página (article:section ou
 articleSection em JSON-LD) e, no Observador antigo, do item de menu ativo.
 A secção do URL (src/fontes.py) fica numa coluna à parte; a escolha do rótulo
-final e o mapeamento para classes comuns são decididos depois (ver docs/).
+final e o mapeamento para classes comuns são decididos depois.
 """
 
 import html as html_lib

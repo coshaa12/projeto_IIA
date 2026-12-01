@@ -9,7 +9,7 @@ uma pessoa (as comuns já têm quatro opiniões):
 
 Cada notícia vai para um anotador diferente do original, com cargas iguais (±1), misturada e sem dizer o
 subgrupo, o filtro nem o primeiro anotador. Gera, em data/recolha/:
-  segunda_opiniao_<nome>.csv   ficheiro a preencher (mesmas colunas e guia de docs/guia_anotacao.md)
+  segunda_opiniao_<nome>.csv   ficheiro a preencher (mesmas colunas e o guia de anotação do grupo)
   segunda_opiniao_chave.csv    chave (id, subgrupo, anotador original, anotador da segunda opinião); não anotar
 
 Uso:
