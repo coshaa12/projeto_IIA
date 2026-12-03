@@ -338,11 +338,12 @@ eram do âmbito e, nestas, o filtro atribuiu o tipo certo a 147 (96,1\%; IC 95\%
 A Tabela~\ref{tab:etapas} resume as etapas de construção do corpus. Removem-se
 no fim as cópias da mesma notícia publicadas pelo mesmo jornal sob endereços
 diferentes (similaridade do cosseno entre representações TF-IDF igual ou
-superior a 0,95), que inflacionariam o volume de cobertura. O corpus final tem
-21\,143 notícias publicadas entre 1 de janeiro de 2015 e 31 de dezembro de
-2024, em português europeu; 18\,757 são usadas na classificação supervisionada
-e as restantes 2\,386, que referem duas eleições com frequência semelhante,
-apenas nas tarefas não supervisionadas e de extração de informação.
+superior a 0,95), que inflacionariam o volume de cobertura. O corpus final tem 21\,143 notícias publicadas entre 1 de janeiro de
+2015 e 31 de dezembro de 2024, em português europeu. Destas, 18\,757
+são usadas na classificação, nos grupos, nos picos e na extração de
+entidades. As restantes 2\,386 referem dois tipos de eleição com
+frequência semelhante e entram na caracterização geral do corpus,
+mas ficam de fora dessas análises.
 
 \begin{table}
 \centering
@@ -683,12 +684,13 @@ dá nome à classe, obtendo um desempenho elevado sem generalizar, um caso de
 fuga de informação (\emph{leakage})~\cite{kaufman2012leakage}. Para o
 mitigar, adotam-se três medidas:
 \begin{enumerate}
-\item O classificador recebe apenas o corpo da notícia, sem o título, e as
-menções explícitas ao tipo de eleição (\emph{legislativas}, \emph{autárquicas},
-\emph{presidenciais}, \emph{europeias}, \emph{regionais} e respetivas variantes)
-são substituídas por um marcador neutro. Os termos de contexto (por exemplo,
-\emph{autarca}, \emph{câmara municipal} ou \emph{Assembleia da República}) não
-são mascarados, por constituírem informação legítima sobre o tipo de eleição.
+\item Os classificadores recebem apenas o corpo da notícia, sem o
+título. O modelo principal usa o texto sem máscara. Para perceber
+quanto depende das palavras que dão nome ao tipo de eleição,
+testámos também uma versão em que essas expressões são substituídas
+por um marcador neutro. Os termos de contexto, como \emph{autarca},
+\emph{câmara municipal} ou \emph{Assembleia da República},
+mantêm-se.
 \item Realiza-se um estudo de ablação com duas variantes da entrada, ambas só
 com o corpo da notícia: sem máscara e com máscara. A diferença de desempenho
 quantifica a dependência do modelo em relação às palavras que definem o rótulo.
@@ -815,9 +817,8 @@ F1-macro entre o SVM principal e a LR da regra é de 0,0031 (IC95 $-$0,0020 a
 de 0,0057 (IC95 0,0008 a 0,0108; $p$ de Holm 0,027), cerca de meio ponto de
 F1-macro e com o intervalo perto do zero. As duas LR foram fixadas antes de abrir
 o teste, pelo que não se escolhe a que sai melhor nem se compara uma com a
-outra (comparação não pré-especificada). Com a máscara, o F1-macro desce 0,0744,
-o que mede a dependência do modelo em relação às palavras que definem o rótulo
-(Secção~\ref{sec:fuga}); com \emph{embeddings}, desce 0,1613.
+outra (comparação não pré-especificada). Na variante mascarada, o F1-macro desce 0,0744. Com \emph{embeddings}, a redução face ao
+modelo principal é de 0,1613.
 % Fontes: data/teste_a/comparacoes.csv, linhas K2, K2b, K3 e K4 (delta_f1_macro, delta_ic_lo/hi, p_holm; Holm sobre as 5 comparações pré-especificadas, D047).
 
 \begin{table}
@@ -986,11 +987,18 @@ IC95 de Wilson. A linha a tracejado é a fração no corpus todo.}
 \label{fig:grupos-jornal}
 \end{figure}
 
-Estas diferenças descrevem a composição do que passou no filtro de recolha, não
-necessariamente a cobertura real de cada jornal: a revocação conjunta do
-pré-filtro e do filtro varia muito por jornal (de 0,46 no \emph{Expresso} a
-0,79 no DN, Secção~\ref{sec:prefiltro}), e um jornal pode parecer menos
-presente num tema apenas porque o filtro deixou passar menos dos seus textos.
+Estas diferenças descrevem o que passou no filtro de recolha,
+não necessariamente a cobertura real de cada jornal. A revocação
+conjunta do pré-filtro e do filtro varia de 0,46 no \emph{Expresso}
+a 0,79 no DN (Secção~\ref{sec:prefiltro}), pelo que um jornal pode
+parecer menos presente num tema porque o filtro deixou passar
+menos dos seus textos. Os períodos cobertos também diferem:
+um jornal com mais notícias de anos de autárquicas pode ter
+mais notícias sobre candidaturas locais. O \emph{bootstrap}
+por mês tem em conta que as notícias do mesmo mês estão
+relacionadas, mas não corrige essa diferença entre períodos.
+As diferenças observadas não podem, por isso, ser atribuídas
+apenas às escolhas dos jornais.
 % Fonte: data/avaliacao_filtro_final/resultado.md, por jornal, cenário final (antes: 0,79 DN e 0,43 Público, só com a primeira opinião).
 
 \subsection{Picos de cobertura}
@@ -1292,15 +1300,20 @@ diferentes por jornal.
 
 Daqui saem quatro conclusões para um centro de estudos de \emph{media}:
 \begin{enumerate}
-\item \textbf{Usar o modelo como segunda opinião do filtro e rever só as
-discordâncias.} Nenhum dos dois dispensa revisão humana (96,1\% e 92,8\% de
-acerto contra anotadores), mas discordam em apenas 3,9\% das notícias, e o
-modelo treina em 15 s e classifica em cerca de 1 ms por notícia.
+\item \textbf{Usar o modelo como segunda opinião do filtro e começar
+a revisão pelas discordâncias.} No desenvolvimento, os dois
+discordam em 3,9\% das notícias, o que permite concentrar parte da
+revisão num conjunto pequeno. Mas concordar não significa acertar:
+nas 153 notícias que os anotadores consideraram do âmbito, ambos
+erram em quatro. Convém, por isso, rever as discordâncias e também
+uma amostra dos casos em que concordam. O modelo treina em 15 s
+e classifica em cerca de 1 ms por notícia.
 \item \textbf{Medir a revocação por jornal antes de comparar jornais.} Com
 revocações de 0,46 a 0,79, qualquer ordenação dos jornais por volume ou por
-tema mede em parte o filtro. Convém corrigir primeiro o filtro (por exemplo,
-sem exigir o tipo de eleição no título) e repetir a recolha; é uma ideia que
-não testámos.
+tema mede em parte o filtro. Convém melhorar o filtro para recuperar notícias sobre eleições
+que não usam as expressões de tipo procuradas, nem no título
+nem no corpo, e repetir a recolha. Esta possibilidade ainda
+não foi testada.
 \item \textbf{Contar partidos e não candidatos, e fixar o período.} O
 extrator acerta os partidos (F1 0,919) mas não os candidatos (precisão 0,480):
 só os primeiros servem para comparar jornais, e só entre jornais com o mesmo
