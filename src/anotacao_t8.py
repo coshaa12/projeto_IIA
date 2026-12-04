@@ -6,7 +6,7 @@ Gera em data/extracao/:
   anotacao_t8_<nome>.csv        ficheiro a preencher por cada pessoa (25 individuais + 10 comuns, misturadas)
   anotacao_t8_chave.csv         chave (id, url, tipo, jornal, subgrupo, anotador); não anotar nem abrir antes de acabar
 
-Desenho (ver docs/decisoes.md, D039): 22 notícias por tipo de eleição (5 tipos = 110), 20 individuais (5 por pessoa)
+Desenho: 22 notícias por tipo de eleição (5 tipos = 110), 20 individuais (5 por pessoa)
 + 2 comuns por tipo; dentro de cada tipo, jornais alternados para não ficar dominado por um só; sem filtro de tamanho
 do texto (as curtas ficam, declara-se). Semente 42.
 

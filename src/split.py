@@ -38,10 +38,8 @@ LIMIAR_GRUPO = 0.8  # qualquer fonte: não separar entre treino e teste
 FRACAO_TESTE = 0.2
 DIAS_MAXIMOS = 400  # distância máxima entre a notícia e a eleição a que se atribui
 
-# Datas das eleições em Portugal (2015-2024). A CONFIRMAR pelo grupo contra a Comissão Nacional de
-# Eleições / SGMAI (eleicoes.mai.gov.pt). Regionais: Madeira (2015, 2019, 2023, 2024 antecipadas) e
-# Açores (2016, 2020, 2024). A Madeira 2024 faltava na 1.ª versão; foi detetada pelo pico de maio de 2024
-# na figura de cobertura mensal (src/caracterizar.py).
+# Datas das eleições em Portugal (2015-2024). Regionais: Madeira (2015, 2019, 2023 e 2024, esta antecipada)
+# e Açores (2016, 2020 e 2024).
 ELEICOES = {
     "legislativas": ["2015-10-04", "2019-10-06", "2022-01-30", "2024-03-10"],
     "presidenciais": ["2016-01-24", "2021-01-24"],

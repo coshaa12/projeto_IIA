@@ -1,10 +1,10 @@
-"""D041 (ideia I1 da auditoria): o classificador fixado, avaliado nas notícias "sem tipo" anotadas à mão.
+"""O classificador fixado, avaliado nas notícias "sem tipo" anotadas à mão.
 
 O grupo B da revisão manual (D025) são 180 notícias que o filtro deixou sem tipo de eleição (nenhuma expressão de
 tipo no título nem no corpo). Os anotadores consideraram 86 do âmbito e deram-lhes um tipo. São um teste com rótulo
 humano, independente do filtro, em que a regra de palavras-chave não consegue responder por construção.
 
-Protocolo, fixado antes de correr (condições do Gonçalo, D041):
+Protocolo, fixado antes de correr:
   - modelo: TF-IDF uni+bigramas (pré-processamento E4, D030) + SVM linear, C=3 (D035), texto normal, só o corpo;
   - treinado só no dev do esquema A; o teste de A não é lido;
   - uma única execução, sem qualquer ajuste depois de ver o resultado;

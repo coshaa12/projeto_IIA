@@ -415,7 +415,7 @@ def regra8(regs, ficheiro_md):
     txt = ("# Regra 8 da D046 aplicada aos resultados do dev (sem arredondar; nada treinado)\n\n"
            "Representante de cada família = a sua melhor configuração que convirja (regra 5). EP = dp(ddof=1) das 5 dobras / √5 do "
            "representante da família mais simples. 'Resultado' é aritmética sobre o dev; a lista final do que vai ao teste fixa-se "
-           "na Fase B com a aprovação do Gonçalo.\n\n" + cab + "\n".join(linhas) + "\n")
+           "na Fase B, com a aprovação do grupo.\n\n" + cab + "\n".join(linhas) + "\n")
     ficheiro_md.write_text(txt)
     print(txt)
 
