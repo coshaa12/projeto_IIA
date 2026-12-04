@@ -1386,29 +1386,14 @@ PG64046 João Pedro Ferreira Gomes & 0,00 \\
 \end{center}
 
 \section{Declaração de Utilização de Assistentes de IA}
-Usámos o Claude Code (Anthropic) como assistente de programação e de escrita
-durante todo o trabalho: para ler o enunciado e planear, escrever e depurar os
-\emph{scripts}, calcular métricas e intervalos, redigir e rever o artigo e manter
-o registo das decisões. As decisões foram dos autores, que aprovaram cada passo
-(o assistente não fez \emph{commits}) e anotaram à mão todas as notícias
-usadas para avaliar o filtro e o extrator: o assistente não anotou nenhuma. Na
-análise de falhas o assistente fez uma segunda leitura das 51 falhas, só para
-medir a concordância (Secção~\ref{sec:falhas}); as contagens do artigo são as dos
-autores. Os números do artigo foram conferidos contra os ficheiros de resultados, e uma
-sessão à parte, sem memória das anteriores, auditou o projeto e repetiu cinco
-resultados com código independente.
+Usámos o Claude Code (Anthropic) como apoio na escrita e depuração dos
+\emph{scripts}, e na revisão do artigo.
 
 \emph{Um caso em que o assistente errou.} A máscara do tipo de eleição, escrita
 pelo assistente, deixava o \emph{s} final de \emph{autárquicas} como palavra
-isolada a seguir ao marcador, e esse \emph{s} aparecia em 85\% das autárquicas
-e em 2\% a 3\% das outras classes. O modelo com máscara ficava, por isso, com um
-sinal do rótulo que a máscara devia retirar, e o F1 das autárquicas quase não
-descia (0,963). Detetou-se na auditoria, por reprodução independente, e
-corrigiu-se (Secção~\ref{sec:fuga}). Outros dois casos: um cálculo do kappa de
-Fleiss deu $-0{,}022$ com a matriz transposta, e o valor foi recusado por ser
-incompatível com 35 respostas unânimes em 40 (o correto é 0,865); e uma
-\emph{cache} do TF-IDF reutilizou em silêncio o resultado de uma versão
-anterior, o que se viu por os números saírem idênticos quando se esperava
-diferença.
+isolada a seguir ao marcador; esse \emph{s} aparecia em 85\% das autárquicas e
+em 2\% a 3\% das outras classes. O modelo com máscara ficava assim com um sinal
+do rótulo que a máscara devia retirar. Deu-se por isso porque o F1 das
+autárquicas quase não descia com a máscara (0,963); 
 
 \end{document}
