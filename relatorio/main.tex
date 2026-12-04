@@ -1,32 +1,22 @@
 \documentclass[runningheads]{llncs}
-%
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[portuguese]{babel}
 \usepackage{newtxtext}
 \usepackage[varvw]{newtxmath}
 \usepackage{graphicx}
-%
-% Marca valores ainda por medir/decidir (remover antes da entrega)
 \newcommand{\pend}[1]{\textbf{[#1]}}
-%
 \begin{document}
-%
 \title{Cobertura das eleições portuguesas em 10 anos (2015--2024): tipo, temas, picos e protagonistas}
 \titlerunning{Cobertura das eleições portuguesas em 10 anos}
-%
 \author{David José Barbosa Alves\inst{1} \and
 Diogo Alves Ferreira\inst{1} \and
 Gonçalo Queirós Costa\inst{1} \and
 João Pedro Ferreira Gomes\inst{1}}
-%
 \authorrunning{D. Alves et al.}
-%
 \institute{Universidade do Minho, Braga, Portugal\\
 \email{\{pg63937,pg63942,pg63969,pg64046\}@alunos.uminho.pt}}
-%
 \maketitle
-%
 \begin{abstract}
 Analisamos a cobertura das eleições portuguesas em seis órgãos de comunicação
 social (\emph{Público}, \emph{Expresso}, \emph{Observador}, \emph{Diário de
@@ -48,11 +38,8 @@ os partidos, e não os candidatos, são o que se pode contar. O código está
 disponível no GitHub.
 
 \keywords{Text Mining \and Arquivo.pt \and Classificação de notícias \and Eleições portuguesas \and Português}
-% 3--5 palavras-chave
 \end{abstract}
-%
 \section{Introdução}
-% Problema, organização do cenário, pergunta de investigação, contribuições.
 Os meios de comunicação social desempenham um papel central na forma como os
 cidadãos acompanham os atos eleitorais. Para um centro de estudos de media,
 saber como essa cobertura evolui ao longo do tempo e de que modo difere entre
@@ -95,9 +82,6 @@ acionáveis para um centro de estudos de \emph{media}
 (Secção~\ref{sec:conclusoes-acionaveis}).
 
 \section{Trabalho Relacionado}
-% Pelo menos 8 referências científicas, comentadas criticamente.
-% Todas verificadas (ver registo de referências do grupo): o que se afirma sobre cada trabalho
-% limita-se ao que o resumo ou a página oficial dizem.
 
 \paragraph{Notícias e arquivos da web.}
 O Arquivo.pt é o arquivo da web portuguesa e oferece pesquisa sobre o que
@@ -157,7 +141,7 @@ definir um número de grupos; a nossa estabilidade segue a mesma ideia (pares de
 A silhueta~\cite{rousseeuw1987silhouettes},
 que mede a separação dos grupos, foi muito baixa em todos os $k$ no nosso
 corpus (0,02 a 0,06), e não discrimina.
-% Fonte: data/agrupamento_limpo/kmeans_grelha.csv, linhas emb_mascara (0,024 a 0,058), a representação usada na partição final. Quanto à qualidade dos tópicos, Röder
+Quanto à qualidade dos tópicos, Röder
 et al.~\cite{roder2015coherence} propõem um quadro para construir medidas de
 coerência e mostram que algumas combinações novas se correlacionam melhor com a
 avaliação humana do que as existentes, pelo que não lemos a nossa coerência NPMI
@@ -180,8 +164,6 @@ forte, mas não o testámos: as nossas medidas valem só para o dicionário e o
 spaCy usados.
 
 \section{Dados}
-% Origem, licença e termos de utilização, estatísticas descritivas,
-% anotação manual, concordância entre anotadores.
 
 \subsection{Fonte e recolha}
 O corpus é construído a partir do Arquivo.pt~\cite{gomes2013arquivo}, o
@@ -202,7 +184,6 @@ em 83\% a 97\% das páginas, conforme o jornal, e a data em 83\% a 100\%,
 coincidindo com a do URL em todos os casos em que este a indica (\emph{Expresso},
 \emph{Observador} e \emph{Público}). A secção dos metadados é muito irregular,
 de 0\% no \emph{Expresso} a 93\% no \emph{Público}.
-% Fonte: docs/decisoes.md, D013, e diário do grupo, linha 46 (validação com 165 páginas; src/validar_html.py). A tabela por jornal que estava aqui está no material retirado do artigo (2026-11-16).
 
 O filtro temporal da API incide sobre a data em que a página foi recolhida, e
 não sobre a de publicação. O período (1 de janeiro de 2015 a 31 de dezembro de
@@ -224,11 +205,6 @@ comercial; a fonte é o Arquivo.pt, consultado de 3 a 9 de novembro de 2026. Com
 termos proíbem a distribuição, o repositório não inclui textos nem HTML, mas os
 \emph{scripts} que os recolhem, com uma pausa de 0,3 s entre pedidos (o limite
 da API é de 250 por minuto e por endereço IP).
-% Fontes (nível A: páginas oficiais lidas em 2026-11-15; ver registo de referências do grupo): sobre.arquivo.pt/pt/informacao-legal/termos-e-condicoes/ (acesso gratuito; fins educativos, científicos
-% ou de investigação; uso comercial vedado; sem distribuição nem modificação; citar fonte e data), sobre.arquivo.pt/pt/ajuda/acesso-a-conteudos-arquivados/ (vários autores),
-% github.com/arquivo/pwa-technologies/wiki/APIs (250 pedidos por 60 s por IP). Nenhuma página lida indica licença. Pausa de 0,3 s: src/arquivo.py, linha 15.
-% Datas de acesso: sondagem em 02/11 (diário), pesquisa até 04/11 (data/recolha/pesquisa.log), descarga até 04/11 e amostra de rejeitadas até 09/11 (descarregar.log, noticias.jsonl).
-% Não verificado: https://sobre.arquivo.pt/pt/colabore/conjuntos-de-dados-para-investigacao/ (pode trazer termos de dados abertos).
 
 \subsection{Âmbito}
 O corpus inclui apenas notícias cujo assunto principal seja uma das cinco
@@ -240,7 +216,6 @@ organizações. As eleições estrangeiras pesam muito na pesquisa: nos cinco
 jornais cujos endereços indicam a secção, entre 19\% e 27\% das candidatas
 estavam em secções internacionais (38\,200 no total) e foram excluídas antes
 da descarga.
-% Fonte: data/recolha/pesquisa.log, linhas 69-74 (internacional / noticias: JN 5921/31782 = 18,6%; RTP 7629/27917 = 27,3%; Observador sem secção no URL).
 
 \subsection{Pré-filtro e verificação da revocação}
 \label{sec:prefiltro}
@@ -249,7 +224,6 @@ endereço (Tabela~\ref{tab:etapas}) levaria cerca de 20 horas, ao ritmo que o
 serviço permitiu (cerca de 140 páginas por minuto). Aplica-se, por isso, um
 pré-filtro ao título e ao URL antes de descarregar o HTML; passaram-no
 42\,860.
-% Fonte: data/recolha/pesquisa.log, linhas 69-75. Ritmo: diário do grupo, linha 116. 170120/140/60 = 20,3 h (conta).
 
 O pré-filtro usa deliberadamente um vocabulário eleitoral genérico
 (\emph{eleição}, \emph{eleitor}, \emph{voto}, \emph{campanha},
@@ -281,12 +255,6 @@ opinião, a revocação conjunta seria de 0,55. As exclusões por secção
 internacional ou de desporto, por texto curto, por eleição estrangeira e por
 eleições fora do âmbito não foram amostradas, pelo que a revocação conjunta é
 um majorante.
-% Fontes: 198, 33 por jornal e 182 com texto: diário do grupo, linhas 134-135; 30 por jornal: data/avaliacao_filtro/B_por_jornal.csv;
-% 86/180, IC: data/avaliacao_filtro/avaliacao.json (B_no_ambito). Não depende da 2.a/3.a opinião: nenhuma das 180 do B lá entrou;
-% as 2 do B em discordancias.csv (ids 181 e 311) são comuns, decididas por maioria de 3 em 4 (D027).
-% 13/182, revocação conjunta e por jornal: data/avaliacao_filtro_final/resultado.md (src/avaliar_filtro_final.py, cenário final;
-% IC da revocação por bootstrap dentro de cada jornal, 5 000 réplicas). Primeira opinião: data/avaliacao_filtro/avaliacao.json.
-% Wilson 0/29 e 0/28: limite superior 0,117 e 0,121. Exclusões não amostradas: src/avaliar_filtro.py, função extrapolar.
 
 A revisão manual foi feita pelos quatro membros do grupo, às cegas (sem ver o
 rótulo do filtro) e com um guia de anotação escrito de antemão. As 542 notícias
@@ -299,9 +267,6 @@ respetivamente); o kappa de Cohen entre pares vai de 0,747 a 1,000 no âmbito e
 de 0,788 a 0,963 no âmbito e tipo. Os valores mais baixos são os dos três pares
 que incluem o anotador que mais vezes considerou as notícias do âmbito (60\%
 das comuns, contra 52,5\% a 55\% nos outros).
-% Fontes: data/avaliacao_filtro/concordancia.json (n_comuns 40; fleiss_ambito 0,865; fleiss_ambito_tipo 0,869; unanimes_ambito 35; unanimes_ambito_tipo 33;
-% Cohen por pares: âmbito 0,747 a 1,000, âmbito+tipo 0,788 a 0,963; taxa_s nas comuns: João 0,60, David 0,55, Diogo e Gonçalo 0,525). Protocolo: D025 e D027 (docs/decisoes.md);
-% 542 notícias e estratificação por grupo x jornal: D025. O kappa usa as respostas originais, antes de resolver discordâncias (D027).
 
 \subsection{Rótulos}
 \label{sec:rotulos}
@@ -315,7 +280,6 @@ tema; e 92,3\% dos endereços do \emph{Observador} não têm secção. Adota-se,
 isso, o \emph{tipo de eleição} (cinco classes) como rótulo da classificação
 supervisionada; a secção continua a ser recolhida e é usada na caracterização
 do corpus.
-% Fonte: data/split/split.csv, colunas fonte e seccao_url, sem duplicados (21 143 notícias).
 
 As secções dedicadas a cada eleição que alguns jornais criam (por exemplo,
 \emph{eleicoes-legislativas-2015} na RTP ou \emph{europeias-2019} no
@@ -329,10 +293,6 @@ manualmente numa amostra de 180 notícias do desenvolvimento (30 por jornal),
 anotadas sem acesso ao rótulo do filtro: 153 (85,0\%; IC 95\%: 79,1\% a 89,5\%)
 eram do âmbito e, nestas, o filtro acertou o tipo em 147 (96,1\%; IC 95\%:
 91,7\% a 98,2\%); com a primeira opinião, 86,1\% e 94,2\%.
-% Fonte: data/avaliacao_filtro_final/resultado.md (cenários final e extrapolado; src/avaliar_filtro_final.py, D034);
-% primeira opinião: data/avaliacao_filtro/avaliacao.json (C_precisao_ambito, C_acerto_tipo_dado_ambito).
-% Fonte: data/split/split.csv, colunas tipo, tipo_seccao e para_classificacao, sem duplicados
-% (Expresso 907 + RTP 764 = 1671 de 2111; coincide 1895/2111; 1762/1894). Amostra: D025, diário do grupo linha 170.
 
 \subsection{Caracterização do corpus}
 \label{sec:caracterizacao}
@@ -421,7 +381,6 @@ formas, 32,1\% das quais ocorrem uma só vez. O comprimento varia muito: a
 mediana é de 416 palavras (de 351 a 483 por jornal, Tabela~\ref{tab:jornais}) e
 90\% das notícias têm entre 98 e 1\,076; os textos mais longos são
 acompanhamentos em direto das noites eleitorais e não erros de extração.
-% A figura do comprimento por jornal (e a frase sobre a maior dispersão da RTP) está no material retirado do artigo (2026-11-16).
 
 A lei de Zipf~\cite{zipf1949human} estabelece que a frequência $f$ de uma
 palavra é aproximadamente inversamente proporcional à sua ordem $r$, isto é,
@@ -445,8 +404,6 @@ log-log, e reta ajustada nas ordens entre 10 e 10\,000.}
 \end{figure}
 
 \section{Metodologia}
-% Pré-processamento, representações, modelos, extração de informação;
-% decisões tomadas e alternativas postas de lado.
 
 \subsection{Pré-processamento}
 \label{sec:preproc}
@@ -470,9 +427,6 @@ O estudo é só com regressão logística e não se repetiu para o SVM. Fica por
 confirmar a razão da perda dos radicais; a hipótese é que juntam formas
 derivadas com sinais diferentes (por exemplo, \emph{autarca} e
 \emph{autárquica}).
-% Fonte: data/preprocessamento/estudo.csv (E0 a E7; tokens, vocabulario, f1_macro, dp_folds) e estudo.md; D030 (docs/decisoes.md). Variação de F1 entre E0 e E4: 0,9393 a 0,9409.
-% Vocabulário: E1 contra E0 67 628/78 687 = -14,1%; tokens E4 contra E2: 3 893 060/7 120 671 = -45,3%; vocabulário contra E4: RSLP 26 352 (-59,8%), Snowball 29 309 (-55,3%), lema 47 446 (-27,7%); sem acentos 64 176 contra 65 801 (E3 contra E2, -2,5%; a D030 escreve -2,4%, diferença de arredondamento por confirmar).
-% Hipótese dos radicais: D030, "Limitação" (por confirmar); autarca/autárquica é exemplo meu, não medido.
 
 \begin{table}
 \centering
@@ -495,7 +449,6 @@ Minúsculas, \texttt{NUM}, \emph{stopwords} (adotada) & 65\,610 & 0,941 $\pm$ 0,
 \hline
 \end{tabular}
 \end{table}
-% Fonte: data/preprocessamento/estudo.csv, linhas E0, E4, E5, E6 e E7 (colunas vocabulario, f1_macro, dp_folds).
 
 \subsection{Representações e classificadores}
 \label{sec:modelos}
@@ -511,8 +464,6 @@ linear e a regressão logística, modelos lineares que lidam bem com muitas
 características relevantes, como no texto~\cite{joachims1998text}, e servem de \emph{baseline} a classe
 maioritária e uma regra de palavras-chave que aplica ao corpo as expressões do
 filtro.
-% Fonte: src/classificar.py, linhas 86-87 (TfidfVectorizer: min_df=3, sublinear_tf=True, ngram_range, max_features=300000 nos bigramas; ajustado em cada dobra só com o treino) e linhas 66-80 (LogisticRegression, LinearSVC, DummyClassifier, embeddings); hapax 32,1%: Secção Dados (data/caracterizacao).
-% Joachims 1998: registo de referências do grupo, linha 11 ("lidam bem com muitas características relevantes").
 
 \subsection{Grupos e tópicos}
 \label{sec:grupos}
@@ -537,7 +488,6 @@ primeiras 270 palavras porque o essencial do assunto está no início (a mediana
 k-médias porque devolve as palavras que definem cada tópico, o que torna a
 interpretação legível, e só o valida por usar outra representação
 (\emph{embeddings} contra TF-IDF).
-% Referências desta secção: NMF (lee1999nmf) e sentence-transformers (reimers2019sbert) estão no .bib; k-médias não tem entrada (algoritmo clássico, sem citação). Datas de consulta: pesquisa 03-04/11 e descarga 04-09/11 de 2026 (diário do grupo, "Pesquisa completa concluída" e descarregar.log).
 
 Uma primeira versão dos grupos incluía grupos inteiros de rodapés e avisos de
 subscrição do Público e do DN. Por isso, retiram-se do texto as linhas
@@ -553,7 +503,7 @@ silhueta~\cite{rousseeuw1987silhouettes} é muito baixa para todos os valores
 tópicos da NMF (com máscara) fica entre 0,24 e 0,27 de $k=5$ a $k=12$ (0,265
 com $k=8$) e só sobe a partir de $k=15$ (0,315 com $k=25$, quando o grupo mais
 pequeno já tem 177 notícias), pelo que também não escolhe $k$.
-% Fonte: data/agrupamento_limpo/nmf_grelha.csv, linhas 10-17 (nmf_mascara): k=5 0,238; k=8 0,265; k=10 0,264; k=12 0,261; k=15 0,284; k=20 0,302; k=25 0,315 (menor_grupo 177); k=30 0,309. Medimos a estabilidade do
+Medimos a estabilidade do
 procedimento usado na partição final (10 inicializações) de duas formas: entre
 seis sementes e entre pares de subamostras de 80\% das notícias, como
 em~\cite{benhur2002stability}. O ARI médio é de 0,99 com $k=5$, 0,99 com $k=8$
@@ -570,10 +520,6 @@ sondagens; e a CNE, os tribunais e a lei eleitoral. Ficamos com o nível mais
 grosso, que basta para separar a substância da corrida, e na
 Secção~\ref{sec:res-grupos} verifica-se que as diferenças entre jornais que
 resistem à correção para comparações múltiplas se mantêm com $k=5$ e $k=10$.
-% Leitura dos grupos de k=10: D042 (acréscimo de 2026-11-15); 39%, 36% e 23% de "voto e lei eleitoral" vão para os grupos 2, 4 e 6 de k=10.
-% Fontes: silhueta: data/agrupamento_limpo/kmeans_grelha.csv, linhas emb_mascara (0,024 a 0,058);
-% estabilidade e correspondências: data/agrupamento_limpo/estabilidade_k.csv e estabilidade_k.md (src/estabilidade_k.py, D042).
-% A grelha inicial (n_init=1) dava 0,88 em k=8 e 0,59 em k=10: era ruído de uma inicialização (D042).
 
 Para comparar jornais e anos, calcula-se a fração de notícias de cada jornal
 (e de cada ano) em cada grupo, com intervalo de confiança a 95\% de Wilson~\cite{wilson1927probable}.
@@ -612,7 +558,6 @@ uma troca aleatória das semanas, que destruiria a estrutura temporal, não
 permitiria. A série tem 523 semanas e há 503 rotações distintas com um
 desfasamento de pelo menos 10 semanas; sorteiam-se 5\,000 (semente 42), pelo que
 o menor $p$ possível é cerca de 0,002. O teste só se fez com o primeiro critério.
-% Fonte: src/picos.py, linhas 25-26 (semente, 5000) e 65 (rng.integers(10, len(s) - 10): 503 valores); 523 semanas: linhas 31-32 (2015-01-01 a 2024-12-31, semanal).
 
 \subsection{Extração de partidos e candidatos}
 \label{sec:met-extracao}
@@ -645,11 +590,8 @@ conjunto das entidades (micro), com intervalos de Wilson e, porque as entidades
 de uma notícia não são independentes, também por \emph{bootstrap} de notícias
 (2\,000 réplicas, semente 42). Todo o protocolo foi fixado antes de calcular
 qualquer resultado.
-% Fontes: D032, D039, D044 e D045 (docs/decisoes.md); src/extrair.py (v1 congelada, sha256 2d70764c...); src/avaliar_extracao.py;
-% 110 = 4x25 + 10 comuns, 22 por tipo: data/extracao/anotacao_t8_chave.csv cruzado com data/extracao/avaliacao/verdade.csv; texto cortado: src/anotacao_t8.py e MAX_PALAVRAS em src/avaliar_extracao.py.
 
 \section{Configuração Experimental}
-% Divisão dev/teste, validação cruzada, baseline, métricas, hiperparâmetros.
 
 \subsection{Divisão dos dados e validação}
 \label{sec:divisao}
@@ -660,8 +602,6 @@ uma única vez, no fim, com tudo fixado: é o resultado principal. A partição 
 aleatória, estratificada por tipo e ano, e não separa por tempo nem por jornal,
 com os quase-duplicados sempre do mesmo lado; por isso o teste mede o
 desempenho no mesmo período e nos mesmos jornais.
-% Fontes: data/split/split.csv, colunas a, c e d_* (contagens de pertença, nenhum texto lido); src/classificar.py (GroupKFold, 5 dobras);
-% decisão do Gonçalo de 2026-11-14 (D041, atualização, ponto 1); esquema C não temporal: auditoria 3.11.
 
 \subsection{Métricas e incerteza}
 \label{sec:metricas}
@@ -676,8 +616,6 @@ ajusta-se pelo método de Holm~\cite{holm1979simple} às cinco comparações
 fixadas antes de abrir o teste: assim a probabilidade de uma falsa descoberta
 não cresce com o número de comparações, sem o excesso de cautela da correção
 de Bonferroni.
-% Fontes: 4,2% e 30,7%: data/teste_a/contagens_classe.csv (156 e 1 153 em 3 752); 2 000 réplicas: legenda da Tabela de resultados e src/classificar.py (N_BOOT) / data/teste_a/metricas.csv; cinco comparações: D047 (K1, K2, K2b, K3, K4).
-% Holm domina Bonferroni (Holm, 1979): afirmação da própria referência (registo de referências do grupo, nível B).
 
 \subsection{Prevenção da fuga de informação}
 \label{sec:fuga}
@@ -693,7 +631,6 @@ máscara e uma variante substitui as expressões que dão nome ao tipo de eleiç
 por um marcador neutro (os termos de contexto, como \emph{autarca},
 \emph{câmara municipal} ou \emph{Assembleia da República}, mantêm-se). A
 diferença de desempenho mede quanto o modelo depende dessas palavras.
-% D043: a variante título + corpo da D018 não foi feita (src/classificar.py, linhas 49-51: só "normal" e "mascara").
 \item Para além do conjunto completo, o desempenho é também reportado no
 subconjunto das notícias cujo corpo não contém nenhuma das expressões que
 definem o rótulo (1\,181 notícias, 7,9\% do conjunto de desenvolvimento).
@@ -701,8 +638,6 @@ Nessas, o rótulo vem apenas do título, que o classificador não vê, pelo que 
 o contexto pode acertar: na validação cruzada, o melhor modelo acerta o tipo
 em 89,9\% destas notícias (IC95 88,1\% a 91,5\%), contra 96,6\% nas
 restantes.
-% Fonte: data/subconjunto_dificil/resultado.md (src/subconjunto_dificil.py, D043), variante normal, SVM C=3, previsões fora da dobra.
-% Usa-se a exatidão e não o F1-macro no subconjunto difícil: tem só 7 regionais (F1-macro 0,835, IC 0,715-0,899).
 \end{enumerate}
 
 A máscara cobre as expressões que o filtro usa para atribuir o rótulo, até ao
@@ -715,12 +650,8 @@ classes). Com a máscara corrigida, o F1-macro do melhor modelo com máscara, na
 validação cruzada do desenvolvimento, passou de 0,897 para 0,880, e o das
 autárquicas de 0,963 para 0,924; os resultados com máscara usam a versão
 corrigida.
-% Fonte: data/classificacao/cv_resultados.csv (antes) e data/classificacao_d040/cv_resultados.csv (depois),
-% linha TF-IDF 2-gramas, mascara, SVM linear, C=3.0, colunas f1_macro e f1_*; D040.
 
 \section{Resultados}
-% Supervisionada vs baseline, ablation, não supervisionada, extração de
-% informação; tabelas e gráficos com incerteza.
 
 \subsection{Classificação do tipo de eleição}
 \label{sec:res-classificacao}
@@ -749,19 +680,12 @@ modelo nessa zona; a escolha de $C$ muda com a regra (3, 10 ou 30) mas o
 F1-macro mal muda (0,9550 a 0,9561). A LR de unigramas ficou sem patamar: o
 melhor é o máximo testado ($C=1\,000$), com o mesmo F1-macro que
 $C=300$ (0,9473).
-% Fontes: escolha, patamares e convergência: data/classificacao_grelha/selecao.md (famílias SVM e LR) e sensibilidade.csv (escolhas com 1 EP, 0,001, 0,002 e máximo puro);
-% regra entre famílias (ganho 0,001773 contra EP 0,001942 na LR; 0,0064 contra 0,0020 no SVM): data/classificacao_grelha/regra8.md; D046 e D047 (docs/decisoes.md).
-% 0,9550 a 0,9561: cv_extensao.csv e data/classificacao/cv_resultados.csv, linha TF-IDF 2-gramas, normal, SVM linear, C=3 a C=30. LR de unigramas: cv_extensao.csv, C=300 e C=1000 (0,9473).
-% A regra do erro-padrão tem referência (Hastie et al., 2009, sec. 7.10) NÃO CONFIRMADA: não se cita.
-% Fontes: data/classificacao/cv_resultados.csv (C=0,03: 0,8973; C=3,0: 0,9550) e data/classificacao_grelha/selecao.md, família TF-IDF 2-gramas, texto normal, SVM linear
-% (C=10: 0,9560; C=30: 0,9561; C=100: 0,9558; C=30 e 100 com n_iter 1000/1000 em cv_extensao.csv, coluna convergiu_todas); 5,8 pontos = 0,9550 - 0,8973; D046.
 
 O conjunto de teste (3\,752 notícias: 1\,151 autárquicas, 606 europeias, 1\,153 legislativas, 686 presidenciais, 156 regionais) é uma amostra
 aleatória de 20\% do corpus, estratificada por tipo e ano e com os grupos de
 quase-duplicados inteiros, da mesma distribuição que o desenvolvimento. Mede,
 por isso, o desempenho em notícias do mesmo período e dos mesmos jornais, e não
 numa eleição futura nem em jornais novos.
-% Fontes: data/teste_a/contagens_classe.csv; src/split.py, linha 11 e linhas 120-129 (20\% de teste, estratificado por tipo×ano, grupos inteiros, semente 42).
 
 O modelo principal obtém no teste um F1-macro de 0,9585 (IC95 0,9499 a 0,9664) e uma
 exatidão de 0,9651 (IC95 0,9592 a 0,9707), na linha da validação cruzada
@@ -772,9 +696,6 @@ treinado nas 15\,005. Os sete valores ficaram dentro dos intervalos de
 expectativa que fixámos antes de abrir o teste (o valor da validação cruzada
 $\pm0{,}010$, e $\pm0{,}015$ para o modelo com máscara e as \emph{embeddings}).
 Nada se alterou depois de ver o resultado.
-% Fontes: data/teste_a/metricas.csv (colunas f1_macro, f1_macro_ic_lo/hi, exatidao, exatidao_ic_lo/hi); referências CV: data/teste_a/expectativas.csv, coluna referencia_cv
-% (média por dobra do F1-macro; data/classificacao/cv_resultados.csv, data/classificacao_d040/cv_resultados.csv e data/classificacao_grelha/cv_extensao.csv, coluna f1_macro);
-% intervalos de expectativa: D047, ponto 6; todos "sim" em expectativas.csv, coluna dentro_da_expectativa. Treino de 12 004: 5 dobras de 3 001 (src/classificar.py).
 
 \begin{table}
 \centering
@@ -797,7 +718,6 @@ SVM, \emph{embeddings} & 0,8035 & 0,7972 & 0,7812 a 0,8128 & 0,8097 \\
 \hline
 \end{tabular}
 \end{table}
-% Fontes: data/teste_a/metricas.csv (f1_macro, f1_macro_ic_lo, f1_macro_ic_hi, exatidao) e data/teste_a/expectativas.csv (referencia_cv); IC por grupo de quase-duplicados nas colunas f1_macro_icgrupo_lo/hi.
 
 A regra de palavras-chave obtém 0,9280. O SVM principal fica
 0,0305 acima (IC95 0,0199 a 0,0408; $p$ de Holm $1{,}1\times10^{-18}$), mas esta comparação tem uma
@@ -808,7 +728,6 @@ cerca de 3 pontos é, por isso, sobre uma regra que reproduz o procedimento de
 rotulagem e não sobre um rótulo independente, e a concordância de um modelo com
 o filtro não prova que o tipo esteja certo (validação manual do
 rótulo: Secção~\ref{sec:rotulos}).
-% Fontes: data/teste_a/comparacoes.csv, linha K1 (delta_f1_macro, delta_ic_lo/hi, p_holm); metricas.csv, linha M1. Peso 3 do título: src/filtro.py (PESO_TITULO; D043).
 
 Entre os classificadores (Tabela~\ref{tab:res-comparacoes}), a diferença de
 F1-macro entre o SVM principal e a LR da regra é de 0,0031 (IC95 $-$0,0020 a
@@ -818,7 +737,6 @@ F1-macro e com o intervalo perto do zero. As duas LR foram fixadas antes de abri
 o teste, pelo que não se escolhe a que sai melhor nem se compara uma com a
 outra (comparação não pré-especificada). Na variante mascarada, o F1-macro desce 0,0744 e, com \emph{embeddings},
 0,1613.
-% Fontes: data/teste_a/comparacoes.csv, linhas K2, K2b, K3 e K4 (delta_f1_macro, delta_ic_lo/hi, p_holm; Holm sobre as 5 comparações pré-especificadas, D047).
 
 \begin{table}
 \centering
@@ -841,7 +759,6 @@ SVM com máscara & 291 / 14 & $6{,}6\times10^{-68}$ & 0,0744 & [0,0637; 0,0853] 
 \hline
 \end{tabular}
 \end{table}
-% Fontes: data/teste_a/comparacoes.csv (a_certo_b_errado, a_errado_b_certo, p_holm, delta_f1_macro, delta_ic_lo/hi); K1 a K4 e K2b.
 
 O F1 por classe do SVM principal vai de 0,9299 (regionais) a 0,9777
 (autárquicas) (Tabela~\ref{tab:res-classes}). As regionais são só
@@ -854,8 +771,6 @@ Wilson~\cite{wilson1927probable} 0,8723 a 0,9383), contra 0,9697 (0,9634 a 0,974
 3\,461; com máscara, 0,9003 (0,8605 a 0,9297) e 0,8905 (0,8797 a 0,9005). Usa-se a
 exatidão e não o F1-macro, como na validação cruzada, porque o subconjunto tem
 poucas notícias de algumas classes.
-% Fontes: data/teste_a/metricas_por_classe.csv (M2 e M3; f1, f1_ic_lo/hi, n_verdadeiro); data/teste_a/subconjunto_dificil.csv (n, exatidao, wilson_lo/hi); data/teste_a/contagens_classe.csv.
-% Subconjunto: padrões TIPOS de src/filtro.py aplicados ao corpo (tem_tipo, src/subconjunto_dificil.py; D043); no desenvolvimento só tem 7 regionais em 1 181 (data/subconjunto_dificil/resultado.md).
 
 \begin{table}
 \centering
@@ -875,7 +790,6 @@ Regionais & 156 & 0,9299 [0,8973; 0,9583] & 0,8442 [0,7985; 0,8848] \\
 \hline
 \end{tabular}
 \end{table}
-% Fonte: data/teste_a/metricas_por_classe.csv (modelos M2 e M3; colunas n_verdadeiro, f1, f1_ic_lo, f1_ic_hi). Precisão, revocação e as matrizes de confusão: data/teste_a/resultado.md.
 
 A Tabela~\ref{tab:res-matriz} dá a matriz de confusão do SVM principal. Dos 131
 erros em 3\,752 notícias, 55 (42\%) são previsões de legislativas, a classe
@@ -899,14 +813,12 @@ Regionais     & 1 & 0 & 4 & 5 & \textbf{146} \\
 \hline
 \end{tabular}
 \end{table}
-% Fonte: data/teste_a/matrizes_confusao.csv (modelo M2, coluna n); erros: 3 752 - 3 621 (soma da diagonal) = 131; previstas legislativas fora da diagonal: 19+18+13... ver conta: coluna legislativas sem a diagonal = 19+18+14+4 = 55 (42%).
 
 Estes números medem a concordância com um rótulo atribuído por um filtro de
 palavras-chave, não a exatidão contra uma verdade independente. Os intervalos
 tratam as notícias como independentes; o \emph{bootstrap} por grupos de
 quase-duplicados dá intervalos de largura semelhante (0,9480 a 0,9672 para o
 F1-macro do SVM principal).
-% Fonte: data/teste_a/metricas.csv (f1_macro_icgrupo_lo/hi, linha M2); intervalos por notícia na coluna f1_macro_ic_lo/hi. Comparação de larguras: 0,0165 por notícia contra 0,0192 por grupo.
 
 \subsection{Grupos temáticos}
 \label{sec:res-grupos}
@@ -916,9 +828,6 @@ grupos não coincidem (ARI 0,13 entre as duas partições). Só a NMF tem um
 tópico que junta a Madeira e os Açores com a aritmética parlamentar (deputados,
 coligações, maiorias); recebe 71\% das notícias de eleições regionais, mas
 estas são apenas 29\% do tópico. Só o k-médias separa
-% Fonte (37%): data/agrupamento_limpo/descricao_kmeans_emb_mascara_8.md, grupo 2 (presidenciais 37%, autárquicas 24%, legislativas 24%).
-% Fonte: data/agrupamento_d040/ (NMF com a máscara D040): descricao_nmf_lsa_mascara_8.md, grupo 5 (1 899 notícias);
-% por_tipo_nmf_lsa_mascara_8.csv, linha regionais, coluna 5 (0,714 de 781); ARI 0,129 entre atribuicao_kmeans_emb_mascara_8.csv (agrupamento_limpo) e atribuicao_nmf_lsa_mascara_8.csv (agrupamento_d040).
 \emph{programas e medidas} e \emph{europeias}. Com oito grupos, os temas são
 largos. Os nomes dos grupos são uma interpretação nossa a partir dos termos
 mais frequentes e dos documentos mais próximos do centro, e nem sempre estes
@@ -946,7 +855,6 @@ Europeias e UE & europeia, UE, Bruxelas, Parlamento & 6,2 & \emph{Abstenção é
 \hline
 \end{tabular}
 \end{table}
-% Fonte: data/agrupamento_limpo/descricao_kmeans_emb_mascara_8.md (primeiro exemplo de cada grupo, "os mais próximos do centro"; títulos encurtados nos grupos 4, 3, 5 e 0).
 
 Os grupos acompanham o calendário eleitoral, que não entrou na aprendizagem. O
 grupo das europeias pesa 14,8\% das notícias de 2019 e 13,0\% das de 2024, e
@@ -973,10 +881,6 @@ $+14{,}8$), não resiste à correção. As 11 diferenças mantêm o sinal e o
 intervalo sem zero com $k=10$, e 8 mantêm-se com $k=5$; as três que se perdem
 (Expresso em debates, Observador em política partidária e Público em
 presidenciais) dependem de grupos que, com $k=5$, se fundem com outros.
-% Fontes: diferenças, IC, p e Holm: data/agrupamento_limpo/robustez_k.csv (src/estabilidade_k.py, 20 000 réplicas, semente 42);
-% frações (19,6; 12,2; 3,1): ic_fonte_kmeans_emb_mascara_8.csv. Os IC diferem até 0,2 pontos dos de src/ic_grupos.py (outra corrida do bootstrap).
-% A 11.a: Observador, política partidária, p = 0,0012 (robustez_k.csv, coluna p_k8); limiar de Holm na 11.a posição 0,05/38 = 0,0013;
-% com outra semente (20 000 réplicas) a auditoria obteve 10 (auditoria interna, 3.4; D042).
 
 \begin{figure}
 \centering
@@ -998,25 +902,21 @@ por mês tem em conta que as notícias do mesmo mês estão
 relacionadas, mas não corrige essa diferença entre períodos.
 As diferenças observadas não podem, por isso, ser atribuídas
 apenas às escolhas dos jornais.
-% Fonte: data/avaliacao_filtro_final/resultado.md, por jornal, cenário final (antes: 0,79 DN e 0,43 Público, só com a primeira opinião).
 
 \subsection{Picos de cobertura}
 \label{sec:res-picos}
 Com $z\ge 3{,}5$ a série semanal tem 18 picos (Figura~\ref{fig:picos}); 11
 (61\%) tocam a janela de uma eleição, contra 15\% esperados por acaso
 (nenhuma das 503 rotações da série atinge esta precisão, $p<0{,}002$). Variando o limiar de 3 a 5, a precisão varia entre 61\%
-% Fonte: data/picos/avaliacao_picos.csv, linha todos/3.5, p_perm = 0 em 5000 sorteios entre 503 rotações (todas sorteadas com probabilidade > 0,97).
 e 77\% e o número de picos desce de 21 para 13.
-% Fonte: data/picos/avaliacao_picos.csv, linhas 2-5 (todos): precisão 0,619 / 0,611 / 0,733 / 0,769 com k = 3; 3,5; 4; 5. Do lado inverso, 11 das 17
+Do lado inverso, 11 das 17
 eleições do período (65\%) têm um pico na sua janela. Os picos mais altos são as
 semanas das europeias de 2019 (467 notícias numa semana), das autárquicas de
 2021 (304), das autárquicas de 2017 (296) e das presidenciais de 2016 (275).
-% Fonte: data/picos/picos_total_k3.5.csv, coluna n (2019-05-20: 467; 2021-09-20: 304; 2017-09-25: 296; 2016-01-18: 275).
 
 As seis eleições sem pico são cinco regionais (Madeira em 2015 e em maio de
 2024; Açores em 2016, 2020 e 2024) e as legislativas de 2024 ($z=3{,}2$, logo
 abaixo do limiar). Têm em comum o facto de se verem pouco na série total: as regionais
-% Fonte: src/split.py, linhas 50-51 (datas); docs/decisoes.md, D012 (linhas 90 e 158: Madeira 2015, 2019, 2023, 2024).
 são poucas notícias, e as de 2020 coincidem com a pré-campanha das presidenciais.
 Na série de cada tipo, com o seu calendário, as 17 eleições têm pico, mas a
 precisão cai (11\% a 44\%), porque essas séries são menores e têm mais picos
@@ -1028,8 +928,6 @@ série total: as duas que contavam (Madeira em 2019 e em 2023) deviam-no a
 notícias de outro tipo, segundo o rótulo do filtro (113 das 138 da semana de 23
 de setembro de 2019 são legislativas, e 29 das 51 da de 28 de agosto de 2023,
 presidenciais).
-% Fonte: data/picos/picos_total_k3.5.csv (colunas semana, n, tipos) e calendário de src/split.py; contagem com o critério estrito no diário do grupo, 2026-11-15.
-% Sem teste de permutação para este critério: não lhe associar valor de p.
 
 Dos sete picos não explicados, a julgar pelo título de exemplo de cada semana,
 dois são anúncios de candidaturas presidenciais fora da janela (Bloco em maio de
@@ -1078,15 +976,12 @@ Candidatos & Contexto & 0,549 (0,464--0,631) & 0,445 (0,371--0,522) & 0,492 & 0,
 \hline
 \end{tabular}
 \end{table}
-% Fonte: data/extracao/avaliacao/resultado.md e metricas.csv (verdade "toda"; candidatos nível principal; extrator v1, sha256 2d70764c...).
-% Fonte (coluna F1 v2): data/extracao/avaliacao_v2/comparacao_v1_v2.csv (extrator v2: src/extrair_v2.py, sha256 5bdfa534...; D048). A tabela com P e R da v2 está no material retirado do artigo (2026-11-16).
 
 Nos partidos, o dicionário tem a mesma precisão do spaCy e uma revocação mais
 alta. O spaCy só reconhece partidos que o dicionário já conhece, por construção,
 pelo que não lhe pode acrescentar nenhum. A revocação do dicionário, de 0,890,
 sobe para 0,982 (IC 95\%: 0,961 a 0,992) se só contarmos os 18 partidos que ele
 conhece: 34 das 40 omissões são partidos que o dicionário não tem.
-% Fonte: resultado.md, linhas partidos_dic "toda" (VP 322, n verdade 362) e "cobertos" (VP 322, n verdade 328, revocação 0,982): 362-322 = 40; 362-328 = 34.
 
 Nos candidatos, a precisão fica entre 0,47 e 0,55 nos três métodos e o melhor
 F1 é o da união (0,584), sobretudo por ter a revocação mais alta (0,744). Os
@@ -1100,8 +995,6 @@ reconhecimento do nome: em 14 das 17 notícias em que o extrator devolve
 \emph{António Costa}, ele aparece como primeiro-ministro ou líder do PS e não
 como candidato (inferência a partir de um excerto, na leitura das primeiras 85
 das 110 notícias).
-% Fontes: resultado.md (cand_uniao: precisão 0,480, revocação 0,744, bootstrap 0,382-0,571 e 0,652-0,845; VP 120/122/123 em 164; por tipo regionais 0,270 e presidenciais 0,701).
-% Costa: resposta de 2026-11-15 sobre o T8, secção 4 (14 de 17 na avaliação de 85 notícias; leitura manual de excerto); não verificado nas 25 notícias acrescentadas.
 
 As medidas dependem de quem anotou: a precisão do dicionário nos partidos é de
 0,812 com as anotações de um anotador e de 0,967 a 0,988 com as dos outros três,
@@ -1111,7 +1004,6 @@ pares e de 0,776 a 0,792 nos três que incluem esse anotador; pode refletir uma
 anotação menos exaustiva, mas não o verificámos (inferência). Os resultados
 medem, por isso, o extrator \emph{contra estes anotadores} e não contra uma
 verdade única.
-% Fontes: data/extracao/avaliacao/por_anotador.csv (partidos_dic: precisão 0,812 / 0,986 / 0,988 / 0,967; revocação 0,789 / 0,934 / 0,881 / 0,946; cand_uniao: precisão 0,316 / 0,435 / 0,443 / 0,720) e concordancia.csv (10 comuns, 6 pares).
 
 Depois de ver estes resultados escrevemos uma versão~2: acrescentámos ao
 dicionário dez partidos da lista do Tribunal Constitucional que lhe faltavam (e
@@ -1129,7 +1021,6 @@ Limites: 110 notícias, uma só anotação em 100 delas; contamos presença e n�
 menções; os partidos fora da lista do Tribunal Constitucional (por exemplo
 partidos antigos ou movimentos independentes) continuam a contar como
 omissões.
-% Fontes: D045 e D048 (docs/decisoes.md): a v2 não entra em testes de significância.
 
 \subsection{Partidos e candidatos mais mencionados}
 \label{sec:res-entidades}
@@ -1141,7 +1032,6 @@ a precisão é 0,950 e a revocação 0,890; nos candidatos, 0,480 e 0,744. A lis
 candidatos lê-se, por isso, como a das pessoas políticas em destaque e não como
 a dos candidatos. Os resultados são descritivos: não os sujeitámos a testes de
 significância.
-% Fontes: D049 (docs/decisoes.md); data/extracao/entidades/resumo.md, agregado.csv e cobertura.csv (src/entidades.py, 18 757 notícias, extrator v1 sha256 2d70764c...).
 
 O PS lidera nas europeias, nas legislativas e nas presidenciais, e o PSD nas
 autárquicas (0,689 contra 0,674) e nas regionais (0,799 contra 0,691)
@@ -1174,7 +1064,6 @@ Notícias & 5\,748 & 3\,033 & 5\,774 & 3\,421 & 781 \\
 \hline
 \end{tabular}
 \end{table}
-% Fonte: data/extracao/entidades/agregado.csv (dimensao=tipo) e cobertura.csv; 18\,757 notícias, D049.
 
 Nos candidatos, a lista é dominada por figuras nacionais: o António Costa é o
 mais mencionado nas autárquicas (0,154), nas europeias (0,228) e nas
@@ -1183,7 +1072,6 @@ o papel das pessoas e não a candidatura; nas presidenciais lidera Marcelo Rebel
 de Sousa (0,491) e, nas regionais, Miguel Albuquerque (0,342). Um erro do
 extrator é visível: \emph{Iniciativa Liberal} aparece como candidato nas
 regionais (0,061), porque o spaCy marca o partido como pessoa.
-% Fontes: resumo.md, secção "Por tipo de eleição", Top 10 candidatos. Costa 0,154/0,228/0,280 e 0,077 a 0,169 nos outros; "Iniciativa Liberal": D049 (48 notícias nas regionais).
 
 Entre jornais (Tabela~\ref{tab:entidades-jornal}) a ordem dos partidos é muito
 parecida: PS, PSD e CDS-PP são os três mais mencionados nos seis. As maiores
@@ -1194,7 +1082,6 @@ medimos: os jornais cobrem períodos diferentes. No DN, 62\% das notícias são 
 refletir o período (o Chega só existe desde 2019) e não o jornal. Não
 controlámos o período nem corrigimos comparações múltiplas, por isso estas
 diferenças não se interpretam como causais.
-% Fontes: resumo.md, "Por jornal"; Chega: agregado.csv (dn 0,072; observador 0,238); períodos: data/split/split.csv (para_classificacao, ano de data_pub), D049.
 
 \begin{table}
 \centering
@@ -1220,15 +1107,12 @@ Notícias & 4\,333 & 3\,561 & 1\,879 & 3\,846 & 3\,123 & 2\,015 \\
 \hline
 \end{tabular}
 \end{table}
-% Fonte: data/extracao/entidades/agregado.csv (dimensao=jornal) e cobertura.csv; D049.
 
 Limites: variantes do mesmo nome contam à parte, os partidos
 fora do dicionário (18) não aparecem, e o tipo de eleição vem do filtro de
 palavras-chave (Secção~\ref{sec:rotulos}).
 
 \section{Discussão}
-% Análise de falhas por categorias, resposta à pergunta com pelo menos
-% três conclusões acionáveis, custo computacional.
 
 \subsection{Análise de falhas}
 \label{sec:falhas}
@@ -1270,8 +1154,6 @@ Categoria & Autores & Assist. & Exemplo \\
 \hline
 \end{tabular}
 \end{table}
-% Fontes: data/analise_erros/estatisticas.md (589 de 15 005; pares; 27% e 20%) e amostra_lida.csv (51 linhas, coluna categoria; exemplos nas linhas 9, 6, 51, 39, 18 e 23); D035 e diário de 2026-11-11 (T9).
-% Revisão do grupo: resultado da revisão do T9 (2026-12-01) (contagens dos autores 13/15/3/2/5/11 = 49; assistente 13/17/3/6/5/7 = 51; 32/49 iguais, kappa 0,5545; 1-3 vs 4-6: 45/49). Exemplos: casos 9, 6, 51, 4, 27 e 23 (#4 só segundo os autores; nenhum caso de categoria 4 coincide nas duas leituras). Folhas devolvidas pelos autores: ver a revisão do T9 (2026-12-01).
 
 As categorias 1 a 3, em que o problema está no rótulo ou no âmbito e não no
 modelo, somam 31 dos 49 casos classificados pelos autores (63\%; IC95 de Wilson 49\% a
@@ -1283,7 +1165,6 @@ nas 153 notícias que os anotadores puseram no âmbito, o filtro acerta o tipo e
 ao filtro em 7 (McNemar exato, $p=0{,}18$, sem diferença demonstrada). O
 modelo ajuda, sim, onde o filtro não tem sinal no corpo, e é por isso que se
 propõe como segunda opinião (Secção~\ref{sec:conclusoes-acionaveis}).
-% Fontes: 31/49 (63%, Wilson 49-75%); 31/51 = 61%, 33/51 = 65%: resultado da revisão do T9 (2026-12-01) e folhas de revisão devolvidas pelos autores (IC de Wilson calculado a partir destas contagens); filtro 147/153, modelo 142/153, 7 e 2 nas 9 divergências, p = 0,180: data/avaliacao_filtro_final/modelo_vs_humanos.md, cenário "respostas finais". "Onde o filtro não tem sinal no corpo": exatidão 0,91 no subconjunto difícil do teste (Secção de classificação); o filtro usa também o título, que o modelo não vê (inferência: o filtro não pode ser aplicado só ao corpo nesses casos).
 
 \subsection{Resposta à pergunta e conclusões acionáveis}
 \label{sec:conclusoes-acionaveis}
@@ -1325,8 +1206,6 @@ apanha 11 das 17 eleições; os picos que não coincidem com uma eleição foram
 em parte, anúncios de candidaturas fora da janela, que também são cobertura
 eleitoral, e o resto são semanas pequenas que convém rever.
 \end{enumerate}
-% Fontes: 0,9585 e 0,094: data/teste_a/metricas.csv; 11/17, 61%, 15%: Secção de picos (data/picos); 11 de 48: Secção de grupos; 0,46 a 0,79: Secção do pré-filtro; 96,1% e 92,8%: modelo_vs_humanos.md; 3,9%: estatisticas.md; 15 s e 0,94 ms: data/custo (Tabela de custo); 0,919 e 0,480: data/extracao/avaliacao/resultado.md; 62% DN: D049; 0,27 s: Tabela de custo.
-% Conclusão 2: "sem exigir o tipo no título" é a ideia da versão 2 do filtro (D031), não testada; conclusão 1 depende da revisão do T9 só na frase da Secção de falhas.
 
 \subsection{Custo computacional}
 \label{sec:custo}
@@ -1376,15 +1255,11 @@ e não o modelo final: a grelha inicial da classificação (70 configurações,
 cinco dobras) soma cerca de 82 minutos de treino, a sua extensão (56
 configurações) cerca de 66, e a do agrupamento (56 configurações) cerca de 11;
 são majorantes, porque correram com outros processos em paralelo.
-% Fontes: 82 minutos: diário do grupo, linha 304; extensão: data/classificacao_grelha/cv_extensao.csv (56 configurações; soma da coluna treino_s x 5 dobras = 66,1 min);
-% tempo de relógio: data/classificacao_grelha/corrida.log (11,1 min) e corrida_passo2.log (1,2 min), 6 processos (D046).
 
 \emph{Recolha.} Foi a etapa mais demorada: 1\,203 pedidos de pesquisa (cerca de
 duas horas efetivas) e o descarregamento de 42\,860 páginas, cerca de cinco horas
 a 125 a 150 por minuto (estimativa nossa, sem cronometrar de ponta a ponta); o
 ritmo vem do limite de pedidos do serviço e não da capacidade da máquina.
-% Fontes: data/recolha/pesquisa.log, linha 75; diário do grupo, linhas 78 (6-7 s), 108 (suspensão, ~2 h efetivas), 116, 121 e 124 (140, 125 e 150/min);
-% data/recolha/descarregar.log, linhas 1 e 57. Cinco horas: 42860/140/60 = 5,1 h (conta, ritmo médio da linha 116).
 
 \emph{Modelos de linguagem e serviços externos.} O \emph{pipeline} não usa
 nenhum modelo de linguagem generativo nem serviço pago: zero \emph{tokens} e
@@ -1431,7 +1306,6 @@ proibida (art.~5.º) nem está sujeito às obrigações de transparência
 (art.~50.º), porque não interage diretamente com pessoas nem gera conteúdos
 sintéticos. Seria de rever se as suas saídas
 servissem para segmentar ou persuadir eleitores. É, de novo, uma leitura nossa.
-% Fontes: termos do Arquivo.pt (Secção de dados). Regulamento (UE) 2024/1689, Anexo III, ponto 8, alínea b, e exclusão ("não estão incluídos os sistemas de IA a cujos resultados as pessoas singulares não estejam diretamente expostas"): CONFIRMADO no Jornal Oficial (PT), ficheiro OJ_L_202401689_PT_TXT.pdf, p. 128-129 do PDF, lido em 2026-12-01. A exclusão para ferramentas de organização de campanhas não é invocada. Art. 5.º (práticas proibidas) e art. 50.º (transparência: interação direta com pessoas, conteúdos sintéticos, reconhecimento de emoções, falsificações profundas): CONFIRMADO no mesmo ficheiro, lido em 2026-12-04. "Risco mínimo" não é termo do regulamento, por isso não se usa. RGPD art. 9.º, n.º 1 (opiniões políticas): CONFIRMADO em CELEX_32016R0679_PT_TXT.pdf (Jornal Oficial), JO L 119 de 4.5.2016, lido em 2026-12-01.
 
 \subsection{Limitações}
 \label{sec:limitacoes}
@@ -1449,7 +1323,6 @@ sem as palavras do tipo de eleição, e os grupos podem estar mais próximos do
 tipo do que estariam com a máscara completa. Não se corrigiu porque obrigaria
 a recalcular as \emph{embeddings} e a refazer os grupos da
 Secção~\ref{sec:res-grupos}.
-% Decisão do Gonçalo, 2026-11-14 (D041, atualização, ponto 3). Percentagens no dev (72% / 43% / 34%) na D040, ponto 2, vindas de um script fora do projeto: não citar sem as regenerar em src/.
 \item \textbf{Cobertura do arquivo.} O corpus depende das páginas que o
 Arquivo.pt preservou e da frequência com que o fez, que pode variar entre
 jornais e ao longo do tempo. Os conteúdos recentes só ficam disponíveis
@@ -1494,14 +1367,10 @@ utilização indevida de informação ou falsificação de resultados em nenhuma
 deste trabalho, e conhecer e respeitar o Código de Conduta Ética da Universidade
 do Minho.
 \end{credits}
-%
 \bibliographystyle{splncs04}
 \bibliography{referencias}
-%
-% --- Anexos (fora do limite de páginas, após as referências) ---
 \appendix
 \section{Avaliação pelos Pares}
-% Delta por elemento; a soma tem de ser 0.00.
 Esforço igual entre todos os elementos: o delta de cada um é 0,00 e a soma é 0,00.
 \begin{center}
 \begin{tabular}{ll}
@@ -1541,6 +1410,5 @@ incompatível com 35 respostas unânimes em 40 (o correto é 0,865); e uma
 \emph{cache} do TF-IDF reutilizou em silêncio o resultado de uma versão
 anterior, o que se viu por os números saírem idênticos quando se esperava
 diferença.
-% Fonte: registo de uso de IA (registo de 2026-11-11 e 2026-11-14); máscara: D040; 85% e 2-3%: registo de uso de IA, linha de 2026-11-14 (auditoria, ponto 1).
 
 \end{document}
