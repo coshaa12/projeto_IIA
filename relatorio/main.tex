@@ -1129,28 +1129,26 @@ Lemos 51 falhas, escolhidas por par rótulo$\to$previsão (pelo menos uma por
 par). Cada falha foi lida e classificada, às cegas, por um dos quatro autores
 em seis categorias (Tabela~\ref{tab:falhas}); duas ficaram sem categoria (uma
 notícia sem acesso e uma que não trata de eleição). As contagens são as dos
-autores. Uma segunda leitura, do assistente de IA, deu as mesmas categorias em
-32 de 49 casos ($\kappa=0{,}55$) e a mesma divisão entre rótulo ou âmbito
-(1 a 3) e erro do modelo (4 a 6) em 45 de 49 (92\%). A amostra é pequena e cada
-caso foi lido por um só dos autores, sem segunda leitura humana, pelo que as
+autores. A amostra é pequena e cada
+caso foi lido por um só dos autores, sem segunda leitura, pelo que as
 contagens são indicativas.
 
 \begin{table}
 \centering
-\caption{Falhas lidas (51), por categoria: classificação dos autores (49 casos) e
-do assistente (51), com um exemplo (rótulo do filtro $\to$ previsão do modelo).}
+\caption{Falhas lidas (51), por categoria: classificação dos autores (49 casos),
+com um exemplo (rótulo do filtro $\to$ previsão do modelo).}
 \label{tab:falhas}
 \small
-\begin{tabular}{p{4.0cm}rrp{5.4cm}}
+\begin{tabular}{p{4.0cm}rp{6.2cm}}
 \hline
-Categoria & Autores & Assist. & Exemplo \\
+Categoria & Autores & Exemplo \\
 \hline
-1. Rótulo do filtro errado, o modelo acerta & 13 & 13 & \emph{Ana Gomes entra na campanha com ``armas'' apontadas a Marcelo} (autárquicas $\to$ presidenciais) \\
-2. Não é uma eleição desse tipo (outro sentido ou menção de passagem) & 15 & 17 & \emph{CDS diz que OE2017 pensa nas autárquicas} (autárquicas $\to$ legislativas) \\
-3. Eleição estrangeira & 3 & 3 & \emph{Cerca de 900 milhões de indianos vão às urnas} (regionais $\to$ presidenciais) \\
-4. Palavra do tipo só no título, ou texto curto & 2 & 6 & \emph{Primeira sondagem pós-autárquicas} (autárquicas $\to$ legislativas) \\
-5. Vários tipos de eleição no texto & 5 & 5 & \emph{Costa prepara PS para legislativas, mas avisa que trabalho ``ainda não está acabado''} (legislativas $\to$ europeias) \\
-6. Vocabulário de outro tipo & 11 & 7 & \emph{Legislativas. Esquerda foi maioritária em 213 concelhos} (legislativas $\to$ autárquicas) \\
+1. Rótulo do filtro errado, o modelo acerta & 13 & \emph{Ana Gomes entra na campanha com ``armas'' apontadas a Marcelo} (autárquicas $\to$ presidenciais) \\
+2. Não é uma eleição desse tipo (outro sentido ou menção de passagem) & 15 & \emph{CDS diz que OE2017 pensa nas autárquicas} (autárquicas $\to$ legislativas) \\
+3. Eleição estrangeira & 3 & \emph{Cerca de 900 milhões de indianos vão às urnas} (regionais $\to$ presidenciais) \\
+4. Palavra do tipo só no título, ou texto curto & 2 & \emph{Primeira sondagem pós-autárquicas} (autárquicas $\to$ legislativas) \\
+5. Vários tipos de eleição no texto & 5 & \emph{Costa prepara PS para legislativas, mas avisa que trabalho ``ainda não está acabado''} (legislativas $\to$ europeias) \\
+6. Vocabulário de outro tipo & 11 & \emph{Legislativas. Esquerda foi maioritária em 213 concelhos} (legislativas $\to$ autárquicas) \\
 \hline
 \end{tabular}
 \end{table}
@@ -1158,8 +1156,7 @@ Categoria & Autores & Assist. & Exemplo \\
 As categorias 1 a 3, em que o problema está no rótulo ou no âmbito e não no
 modelo, somam 31 dos 49 casos classificados pelos autores (63\%; IC95 de Wilson 49\% a
 75\%), e só as 4 a 6 são erros do modelo. As duas falhas sem categoria não mudam
-a ordem de grandeza (61\% se nenhuma for 1 a 3, 65\% se ambas forem). As
-categorias 4 e 6 são as que mais se confundem entre as duas leituras. Isto não permite dizer que o modelo é melhor do que o filtro:
+a ordem de grandeza (61\% se nenhuma for 1 a 3, 65\% se ambas forem). Isto não permite dizer que o modelo é melhor do que o filtro:
 nas 153 notícias que os anotadores puseram no âmbito, o filtro acerta o tipo em
 96,1\% e o modelo em 92,8\%, e nas 9 em que divergem os anotadores dão razão
 ao filtro em 7 (McNemar exato, $p=0{,}18$, sem diferença demonstrada). O
@@ -1394,6 +1391,6 @@ pelo assistente, deixava o \emph{s} final de \emph{autárquicas} como palavra
 isolada a seguir ao marcador; esse \emph{s} aparecia em 85\% das autárquicas e
 em 2\% a 3\% das outras classes. O modelo com máscara ficava assim com um sinal
 do rótulo que a máscara devia retirar. Deu-se por isso porque o F1 das
-autárquicas quase não descia com a máscara (0,963); 
+autárquicas quase não descia com a máscara (0,963); e a máscara foi corrigida (Secção~\ref{sec:fuga}).
 
 \end{document}
